@@ -34,10 +34,15 @@
 
       {%- if section.settings.cta != blank -%}
         <div class="diagnostics__button-wrapper">
-          <a href="diagnostics-questions">
-            <button class="avure-button" type="button">{{ section.settings.cta | escape }}</button>
+          <a class="avure-button diagnostics__cta" href="{{ section.settings.cta_link | default: '/pages/diagnostics-questions' }}">
+            {{- section.settings.cta | escape -}}
           </a>
         </div>
+      {%- endif -%}
+
+      {%- if section.settings.note != blank -%}
+        {%- comment -%} desktop only (the mobile design has no note here) {%- endcomment -%}
+        <p class="diagnostics__note">{{ section.settings.note | escape | newline_to_br }}</p>
       {%- endif -%}
     </div>
   </div>
@@ -96,6 +101,18 @@
   .diagnostics__button-wrapper {
     margin-top: calc(96 * var(--fu));
     width: 100%;
+  }
+  /* the CTA is a link styled as the button */
+  .diagnostics__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+  }
+  .diagnostics__note {
+    display: none;
   }
 {% endstylesheet %}
 
@@ -186,6 +203,18 @@
       "id": "cta",
       "label": "Call to action",
       "default": "Start your diagnostic"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link",
+      "info": "Leave empty to use /pages/diagnostics-questions (the quiz)."
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "Note under the button (desktop)",
+      "default": "One minute. No account, no photos.\nNot a medical diagnosis."
     },
     {
       "type": "header",

@@ -637,46 +637,133 @@
     padding-inline: 0;
   }
 
-  /* 8. Skin diagnostic landing: image left | black block right; stats + FAQ at 720px */
+  /* 8. Skin diagnostic intro (Figma "Skin Diagnostic - Desktop"; vw = % of the screen width).
+        Hero 733:527 (71.9vw tall, taller than the screen as in Figma), image | panel 50.9% | 49.1%.
+        The image is absolutely positioned in the left cell, so it never sets the height. */
   body.template-page--diagnostics #MainContent .diagnostics__hero {
     position: relative;
-    flex-direction: row;
-    align-items: stretch;
-    min-height: 560px;
+    display: grid;
+    grid-template-columns: 50.9% 49.1%;
+    grid-template-rows: minmax(0, 1fr);
+    aspect-ratio: 733 / 527;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
-  /* the image fills the left half; the text block sets the height (min 560px) */
+  body.template-page--diagnostics #MainContent .diagnostics__hero::before {
+    /* the image cell */
+    content: '';
+    grid-column: 1;
+    grid-row: 1;
+  }
   body.template-page--diagnostics #MainContent .diagnostics__image {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 50%;
+    inset: 0 49.1% 0 0;
+    width: 50.9%;
     height: 100%;
+    max-height: none;
     object-fit: cover;
   }
+  /* panel: eyebrow pinned 4.9vw from the top, note 7.9vw from the bottom, middle group centred */
   body.template-page--diagnostics #MainContent .diagnostics__content {
-    flex: 0 0 50%;
-    width: 50%;
-    min-height: 560px;
-    margin: 0 0 0 50%;
-    padding: 4rem;
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+    margin: 0;
+    padding: 9vw 2vw 12vw;
     box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    background: var(--bg-dark);
-    color: var(--text-color-primary);
+    gap: 0;
+    text-align: center;
+    background: #0b0b0a;
+    color: #f9faf9;
   }
   body.template-page--diagnostics #MainContent .diagnostics__content > * {
-    max-width: 480px;
+    max-width: none;
   }
   body.template-page--diagnostics #MainContent .diagnostics__eyebrow {
+    position: absolute;
+    top: 4.9vw;
+    left: 0;
+    right: 0;
+    width: auto;
     margin: 0;
+    font-family: var(--text-font-accent);
+    font-size: 1.65vw;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: center;
+    text-transform: uppercase;
+    color: #f9faf9;
+  }
+  body.template-page--diagnostics #MainContent .diagnostics__heading {
+    width: auto;
+    /* two lines: "UNSURE OF YOUR SKIN TYPE? / UNDERSTAND ITS NEEDS." */
+    max-width: 31.8vw;
+    margin: 0;
+    font-family: var(--text-font-primary);
+    font-size: 2.1vw;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0;
+    text-align: center;
+    text-transform: uppercase;
+    color: #f9faf9;
+  }
+  body.template-page--diagnostics #MainContent .diagnostics__description {
+    width: auto;
+    max-width: 31.8vw;
+    margin: 1vw 0 0;
+    font-family: var(--text-font-primary);
+    font-size: 1.3vw;
+    font-weight: 400;
+    line-height: 1.4vw;
+    letter-spacing: 0;
+    text-align: center;
+    color: #f9faf9;
   }
   body.template-page--diagnostics #MainContent .diagnostics__button-wrapper {
-    margin-top: 2rem;
+    width: 21.3vw;
+    margin: 2.6vw 0 0;
   }
-  body.template-page--diagnostics #MainContent .diagnostics__button-wrapper .avure-button {
-    background: var(--bg-light);
-    color: var(--text-color-secondary);
-    border-color: var(--color-light);
+  body.template-page--diagnostics #MainContent .diagnostics__button-wrapper .diagnostics__cta {
+    width: 100%;
+    height: 4.2vw;
+    padding: 0;
+    border: 1px solid #f9faf9;
+    border-radius: 0;
+    background: transparent;
+    color: #f9faf9;
+    font-family: var(--text-font-primary);
+    font-size: 1.3vw;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: uppercase;
   }
+  body.template-page--diagnostics #MainContent .diagnostics__note {
+    position: absolute;
+    bottom: 7.9vw;
+    left: 0;
+    right: 0;
+    display: block;
+    margin: 0;
+    font-family: var(--text-font-primary);
+    font-size: 1.2vw;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    color: #f9faf9;
+  }
+  /* stats + FAQ at 720px */
   body.template-page--diagnostics #MainContent .diagnostic_stats-container,
   body.template-page--diagnostics #MainContent .diagnostics-faqs__accordions {
     max-width: 720px;

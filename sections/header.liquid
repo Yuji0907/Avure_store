@@ -52,6 +52,14 @@
           {%- capture sub_items -%}{%- render 'menu-sublinks', link: link -%}{%- endcapture -%}
           {%- assign has_dropdown = false -%}
           {%- if sub_items != blank -%}{%- assign has_dropdown = true -%}{%- endif -%}
+          {%- comment -%}
+            The "Skin diagnostic" menu item (Shopify admin menu) points straight at the quiz; we can't edit the
+            menu, so send it to the intro page instead, which links on to the quiz.
+          {%- endcomment -%}
+          {%- assign link_url = link.url -%}
+          {%- if link_url contains '/pages/diagnostics-questions' -%}
+            {%- assign link_url = link_url | replace: '/pages/diagnostics-questions', '/pages/diagnostics' -%}
+          {%- endif -%}
           <li class="header-nav__item{% if has_dropdown %} header-nav__item--dropdown{% endif %}">
             {%- if has_dropdown -%}
               <button
@@ -67,13 +75,13 @@
                 </svg>
               </button>
               <div class="header-nav__panel" id="HeaderNav-{{ link.handle }}">
-                <a class="header-nav__panel-title" href="{{ link.url }}">{{ link.title }}</a>
+                <a class="header-nav__panel-title" href="{{ link_url }}">{{ link.title }}</a>
                 <ul class="header-nav__sublinks">
                   {{ sub_items }}
                 </ul>
               </div>
             {%- else -%}
-              <a class="header-nav__link" href="{{ link.url }}">{{ link.title }}</a>
+              <a class="header-nav__link" href="{{ link_url }}">{{ link.title }}</a>
             {%- endif -%}
           </li>
         {%- endfor -%}

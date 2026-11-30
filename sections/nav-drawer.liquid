@@ -24,9 +24,17 @@
   </div>
   <ul class=" link-group ">
     {%- for link in linklists['main-menu'].links -%}
+      {%- comment -%}
+        The "Skin diagnostic" menu item (Shopify admin menu) points straight at the quiz; we can't edit the
+        menu, so send it to the intro page instead, which links on to the quiz.
+      {%- endcomment -%}
+      {%- assign link_url = link.url -%}
+      {%- if link_url contains '/pages/diagnostics-questions' -%}
+        {%- assign link_url = link_url | replace: '/pages/diagnostics-questions', '/pages/diagnostics' -%}
+      {%- endif -%}
       <span class="full-link">
         <a
-          href="{{ link.url }}"
+          href="{{ link_url }}"
           class="main-links"
           data-sub-target="sub-{{ link.handle }}"
           data-close-target="close-{{ link.handle }}"

@@ -18,10 +18,12 @@
         <h1>{{ section.settings.heading | escape }}</h1>
         <p>{{ section.settings.description | escape }}</p>
         <div class="skin-care-btton__wrrapper">
-          <a href="/pages/diagnostics-questions">
-            <button data-style="light" class=" avure-outline-button   skin-type-btn " type="btn">
-              {{ section.settings.cta | escape }}
-            </button>
+          <a
+            href="{{ section.settings.cta_link | default: '/pages/diagnostics' }}"
+            data-style="light"
+            class="avure-outline-button skin-type-btn"
+          >
+            {{- section.settings.cta | escape -}}
           </a>
         </div>
       </div>
@@ -33,6 +35,15 @@
 </section>
 
 {% stylesheet %}
+  /* the CTA is a link styled as the outline button */
+  a.skin-type-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+  }
   .skin-care-btton__wrrapper {
     width: 30%;
     margin-top: 0;
@@ -205,6 +216,12 @@
       "id": "cta",
       "label": "Button text",
       "default": "Start your diagnostic"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link",
+      "info": "Leave empty to use /pages/diagnostics (the skin diagnostic intro page)."
     },
     {
       "type": "text",
