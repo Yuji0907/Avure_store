@@ -866,9 +866,11 @@
   body #MainContent .science-behind-avure_wrapper .science-behind-avure_carousel {
     margin-top: calc(68 * var(--fu));
     padding: 0 calc(37 * var(--fu));
+    scroll-padding-inline: calc(37 * var(--fu));
+  }
+  body #MainContent .science-behind-avure_wrapper .science-behind-avure_track {
     grid-auto-columns: calc(457 * var(--fu));
     gap: calc(12 * var(--fu));
-    scroll-padding-inline: calc(37 * var(--fu));
   }
   body #MainContent .science-behind-avure_carousel .product-ingredient_wrapper {
     gap: calc(20 * var(--fu));
