@@ -1,8 +1,19 @@
 {%- comment -%}
-  Kept for compatibility. The product page now renders the info panel and the about block from
-  sections/product-wrapper.liquid (split-scroll layout); templates/product.json no longer uses this section.
+  DEPRECATED. The product info panel (title, sizes, price, Add to cart / Buy now) and the about block
+  are rendered by sections/product-wrapper.liquid (split-scroll top, snippets/product-info-panel.liquid).
+  This section stays only so templates that still list it keep loading; it outputs nothing, so a
+  product page can never show the panel twice. It has no presets, so it can't be added in the editor.
 {%- endcomment -%}
-{%- render 'product-info-panel' -%}
-<div class="product-info_wrapper product-info_wrapper--about">
-  {%- render 'product-about-content', product: product -%}
-</div>
+
+{% schema %}
+{
+  "name": "Product info (deprecated)",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Deprecated: the product info now lives in the product section at the top of the page. This section shows nothing and can be removed."
+    }
+  ]
+}
+{% endschema %}
