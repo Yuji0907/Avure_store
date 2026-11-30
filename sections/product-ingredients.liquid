@@ -3,24 +3,37 @@
 
 {% assign ingredients = product.metafields.custom.ingredients.value %}
 
-<div class="product-ingredients_wrapper">
-    <div class="product-ingredients-main_container">
-        {%- comment -%} Desktop-only intro (hidden below 1024px; shown in assets/avure-desktop.css) {%- endcomment -%}
-        <div class="product-ingredients__intro">
-            <h2 class="product-ingredients__title">{{ section.settings.title | escape }}</h2>
-            {%- if section.settings.description != blank -%}
-                <p class="product-ingredients__description">{{ section.settings.description | escape }}</p>
-            {%- endif -%}
-        </div>
+{%- comment -%}
+  Scroll-driven swipe (assets/scroll-swipe.js): while the section passes, it pins and the page scroll
+  slides the ingredient cards; the intro stays visible (left column on desktop). Without the script,
+  with reduced motion, or when all cards fit, the cards stay a normal swipeable slider.
+  Image ratio 631 / 506 (Figma ingredient card).
+{%- endcomment -%}
+<div
+    class="product-ingredients_wrapper"
+    data-scroll-swipe
+    data-scroll-swipe-image=".ingredient-image_container"
+    data-scroll-swipe-ratio="1.247"
+>
+    <div class="product-ingredients_sticky" data-scroll-swipe-sticky>
+        <div class="product-ingredients-main_container">
+            {%- comment -%} Desktop-only intro (hidden below 1024px; shown in assets/avure-desktop.css) {%- endcomment -%}
+            <div class="product-ingredients__intro">
+                <h2 class="product-ingredients__title">{{ section.settings.title | escape }}</h2>
+                {%- if section.settings.description != blank -%}
+                    <p class="product-ingredients__description">{{ section.settings.description | escape }}</p>
+                {%- endif -%}
+            </div>
 
-        
-        <div class="product-ingredients-carousel">
-            {% for c in ingredients %}
-                {%- render 'product-ingredient', item:c -%}
-            {% endfor %}
+            <div class="product-ingredients-carousel" data-scroll-swipe-viewport>
+                <div class="product-ingredients_track" data-scroll-swipe-track>
+                    {% for c in ingredients %}
+                        {%- render 'product-ingredient', item: c -%}
+                    {% endfor %}
+                </div>
+            </div>
         </div>
     </div>
-
 </div>
 
 
@@ -43,15 +56,29 @@
     font-family: var(--text-font-primary);
     .product-ingredients-carousel{
         width: 100%;
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 90%;
+        min-width: 0;
         overflow-y: hidden;
         overflow-x: scroll;
         scroll-snap-type: x mandatory;
-        gap: calc(38.4 * var(--fu));
+        scrollbar-width: none;
         padding-block: calc(32 * var(--fu)) calc(64 * var(--fu));
     }
+    .product-ingredients-carousel::-webkit-scrollbar{
+        display: none;
+    }
+    .product-ingredients_track{
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 90%;
+        gap: calc(38.4 * var(--fu));
+    }
+}
+.product-ingredients_sticky{
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
 }
 .product-ingredients_wrapper .product-ingredients-carousel .ingredient-info_container .ingredient-name {
     font-size: calc(32 * var(--fu));
@@ -65,6 +92,70 @@
 }
 .product-ingredients__intro{
     display: none;
+}
+
+/* ---------- Scroll-driven mode (class set by assets/scroll-swipe.js) ----------
+   Pinned area 100svh; the cards are one flex row moved with transform. --swipe-card-max is the card
+   width the layout wants (phones: Figma 506 px of the 768 frame; desktop: 2.2 cards in the 65% column);
+   the script lowers --swipe-card on short screens so the intro and the cards fit. */
+.product-ingredients_wrapper{
+    --swipe-card-max: calc(506 * var(--fu));
+}
+@media (min-width: 1024px){
+    .product-ingredients_wrapper{
+        --swipe-card-max: calc(((min(100vw, 1360px) - 40px - 48px) * 0.65 - 1.2rem * 2) / 2.2);
+    }
+}
+body #MainContent .product-ingredients_wrapper.is-scroll-driven{
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+body #MainContent .is-scroll-driven .product-ingredients_sticky{
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-block: calc(60 * var(--fu)) calc(40 * var(--fu));
+}
+body #MainContent .is-scroll-driven .product-ingredients-carousel{
+    overflow: visible;
+    scroll-snap-type: none;
+    padding-block: 0;
+}
+body #MainContent .is-scroll-driven .product-ingredients_track{
+    display: flex;
+    width: max-content;
+    will-change: transform;
+}
+body #MainContent .is-scroll-driven .product-ingredients_track .product-ingredient_wrapper{
+    flex: 0 0 var(--swipe-card, 60vw);
+    width: var(--swipe-card, 60vw);
+    scroll-snap-align: none;
+}
+body #MainContent .is-scroll-driven .product-ingredients_track .ingredient-image_container{
+    width: var(--swipe-card, 60vw);
+    height: calc(var(--swipe-card, 60vw) * 1.247);
+    overflow: hidden;
+}
+body #MainContent .is-scroll-driven .product-ingredients_track .ingredient-image_container img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+@media (min-width: 1024px){
+    body #MainContent .is-scroll-driven .product-ingredients-main_container{
+        align-items: center;
+    }
+    /* cards slide out on the left without covering the intro; they still run to the right screen edge */
+    body #MainContent .is-scroll-driven .product-ingredients-carousel{
+        clip-path: inset(-100vh -100vw -100vh 0);
+    }
 }
 {%- endstylesheet -%}
 

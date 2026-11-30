@@ -13,10 +13,6 @@
       "type": "product-wrapper",
       "settings": {}
     },
-    "product_info": {
-      "type": "product-info",
-      "settings": {}
-    },
     "product_ingredients": {
       "type": "product-ingredients",
       "settings": {
@@ -174,7 +170,6 @@
   },
   "order": [
     "main",
-    "product_info",
     "product_ingredients",
     "testimonials",
     "customer_feedbacks",

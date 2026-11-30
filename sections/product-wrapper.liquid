@@ -1,7 +1,22 @@
+{%- comment -%}
+  Product top: one split-scroll grid (assets/avure-desktop.css, assets/split-scroll.js).
+  Desktop: gallery + about block in the long left column, the info panel pinned in the short right column
+  until the left column ends. Phones/tablet: stacked in source order (gallery, info, about).
+{%- endcomment -%}
 <section class="product-wrapper">
-  <div class="product-container">
-    {%- render 'product-media-carousel', product:product -%}
-    {%- render 'product-media-carousel-small', product:product -%}
+  <div class="split-scroll" data-split-scroll>
+    <div class="split-scroll__long product-container">
+      {%- render 'product-media-carousel', product: product -%}
+      {%- render 'product-media-carousel-small', product: product -%}
+    </div>
+    <div class="split-scroll__short product-info-column">
+      {%- render 'product-info-panel' -%}
+    </div>
+    <div class="split-scroll__long product-about-column">
+      <div class="product-info_wrapper product-info_wrapper--about">
+        {%- render 'product-about-content', product: product -%}
+      </div>
+    </div>
   </div>
 </section>
 <style>
@@ -11,10 +26,32 @@
         flex-direction:column;
         align-items:center;
     }
+    .product-wrapper .split-scroll{
+        width: 100%;
+    }
+    /* phones/tablet: stacked; from 1024px the split-scroll grid (assets/avure-desktop.css) takes over */
+    @media (max-width: 1023px){
+        .product-wrapper .split-scroll{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+    .product-wrapper .split-scroll > *{
+        width: 100%;
+        min-width: 0;
+    }
     .product-container{
         display: flex;
         flex-direction:column;
         align-items:center;
         width: 90%;
+    }
+    .product-wrapper .split-scroll > .product-container{
+        width: 90%;
+    }
+    /* the about block continues the info panel's column on phones: no second top padding */
+    .product-wrapper .product-info_wrapper--about{
+        padding-top: 0;
     }
 </style>

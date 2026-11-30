@@ -949,6 +949,10 @@
     padding: calc(62 * var(--fu)) calc(64 * var(--fu)) 0;
     row-gap: 0;
   }
+  /* the about block (left column on desktop) continues under the info panel on phones */
+  body #MainContent .product-info_wrapper--about {
+    padding-top: 0;
+  }
   body #MainContent .product-info_wrapper .main-conatiner {
     width: 100%;
     gap: 0;
@@ -1183,9 +1187,11 @@
   }
   body #MainContent .product-ingredients-carousel {
     padding-inline: calc(64 * var(--fu));
+    scroll-padding-inline: calc(64 * var(--fu));
+  }
+  body #MainContent .product-ingredients_track {
     grid-auto-columns: calc(506 * var(--fu));
     gap: calc(16 * var(--fu));
-    scroll-padding-inline: calc(64 * var(--fu));
   }
   body #MainContent .product-ingredients-carousel .product-ingredient_wrapper {
     gap: 0;

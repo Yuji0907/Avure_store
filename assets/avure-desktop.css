@@ -477,31 +477,47 @@
     line-height: 1.2;
   }
 
-  /* 3. Product page: media 55% | info 45% (sticky), gap 48px, inside the 1360 container */
-  body.template-product #MainContent {
-    --product-content: calc(min(100%, var(--page-max)) - 2 * var(--page-gutter) - 48px);
-    display: grid;
-    grid-template-columns:
-      [full-start] 1fr
-      [media-start] calc(var(--product-content) * 0.55)
-      [media-end] 48px
-      [info-start] calc(var(--product-content) * 0.45)
-      [info-end] 1fr
-      [full-end];
+  /* 3. Product page: one section (sections/product-wrapper.liquid) laid out as a .split-scroll:
+        gallery + about block in the long left column (55%), info panel in the short right column (45%),
+        gap 48px, inside the 1360 container. The info panel's sticky box is the .split-scroll grid,
+        so it stops where the left column ends and never covers the sections below. */
+  body.template-product #MainContent .product-wrapper .split-scroll {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: 1.5rem var(--page-gutter) 3rem;
+    box-sizing: border-box;
   }
-  body.template-product #MainContent > * {
-    grid-column: full;
+  body.template-product #MainContent .product-wrapper .split-scroll > .product-container {
+    width: 100%;
+  }
+  body.template-product #MainContent .product-info_wrapper {
+    padding: 0;
+  }
+  body.template-product #MainContent .product-info_wrapper--about {
+    margin-top: 3rem;
+  }
+
+  /* Split-scroll pattern (assets/split-scroll.js): the short column pins while the long one scrolls,
+     then both scroll on. .is-pinnable is set only when the short column fits on the screen.
+     No overflow / transform / contain on ancestors, or sticky stops working. */
+  .split-scroll {
+    display: grid;
+    grid-template-columns: minmax(0, 55fr) 48px minmax(0, 45fr);
+    align-items: start;
+    row-gap: 0;
+  }
+  .split-scroll > .split-scroll__long {
+    grid-column: 1;
     min-width: 0;
   }
-  body.template-product #MainContent > .shopify-section:has(.product-wrapper) {
-    grid-column: media;
-    grid-row: 1;
-    padding-block: 1.5rem 3rem;
-  }
-  body.template-product #MainContent > .shopify-section:has(.product-info_wrapper) {
-    grid-column: info;
-    grid-row: 1;
+  .split-scroll > .split-scroll__short {
+    grid-column: 3;
+    grid-row: 1 / span 20;
     align-self: start;
+    min-width: 0;
+  }
+  .split-scroll.is-pinnable > .split-scroll__short {
     position: sticky;
     top: calc(var(--header-height, 0px) + 24px);
   }
@@ -559,8 +575,11 @@
   body #MainContent .product-ingredients-carousel {
     flex: 1 1 0;
     min-width: 0;
-    grid-auto-columns: calc((100% - 2 * 1.2rem) / 2.2);
     padding-block: 1rem 2rem;
+  }
+  body #MainContent .product-ingredients_track {
+    grid-auto-columns: calc((100% - 2 * 1.2rem) / 2.2);
+    gap: 1.2rem;
   }
 
   /* 5. Collection pages: title (with the dot) left, intro right, same line */
