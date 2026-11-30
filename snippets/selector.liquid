@@ -9,6 +9,7 @@
         data-old="{{ item.compare_at_price | money }}"
         data-available="{{ item.available }}"
         data-id="{{ item.id }}"
+        data-max="{% if item.inventory_management == 'shopify' and item.inventory_policy == 'deny' %}{{ item.inventory_quantity | at_least: 1 }}{% endif %}"
         {% if forloop.first %}
           checked
         {% endif %}
@@ -68,13 +69,19 @@
     if (!radio) return;
     const selector = radio.closest('[data-selector]');
 
-    const add_product = document.querySelector('[data-add-to-cart]');
-    if (!add_product) return;
+    /* the product panel that holds this selector: Add to cart, Buy now (and [data-product] if any)
+       all get the selected variant, and the quantity's max follows the variant's stock */
+    const panel = selector.closest('.product-info_wrapper') || document;
+    panel.querySelectorAll('[data-add-to-cart], [data-buy], [data-product]').forEach((el) => {
+      el.dataset.variantId = radio.dataset.id;
+    });
+    const qty = panel.querySelector('[data-quantity-input]');
+    if (qty) {
+      qty.max = radio.dataset.max || '';
+      if (window.AvureQuantity) window.AvureQuantity.sync(qty.closest('[data-quantity]'));
+    }
 
-    add_product.dataset.variantId = radio.dataset.id;
-    console.log('variant', add_product.dataset.variantId);
-
-    const card = document.querySelector('.product-price_container');
+    const card = panel.querySelector('.product-price_container');
     if (!card) return;
 
     const price = card.querySelector('.price');

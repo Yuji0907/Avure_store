@@ -91,7 +91,7 @@
         true
       );
     };
-    const initAll = () => document.querySelectorAll('[data-concern-slider]').forEach(init);
+    const initAll = () => document.querySelectorAll('[data-concern-slider], [data-drag-slider]').forEach(init);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
     else initAll();
     document.addEventListener('shopify:section:load', initAll);

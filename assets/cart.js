@@ -1,3 +1,11 @@
+/* quantity chosen in the same product panel (the product page stepper); 1 elsewhere (product cards) */
+function avureQuantityFor(btn) {
+  const panel = btn.closest('.product-info_wrapper, [data-product]');
+  const input = panel && panel.querySelector('.quantity-selector [data-quantity-input]');
+  const value = input ? parseInt(input.value, 10) : 1;
+  return Number.isFinite(value) && value > 0 ? value : 1;
+}
+
 (() => {
   const root = window.Shopify.routes.root;
   const DRAWER_SECTION = "cart-drawer";
@@ -124,7 +132,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: [{ id: Number(btn.dataset.variantId), quantity: 1 }],
+          items: [{ id: Number(btn.dataset.variantId), quantity: avureQuantityFor(btn) }],
         }),
       });
       if (!res.ok) throw new Error((await res.json()).description);
@@ -167,6 +175,7 @@ document.addEventListener("click", async (e) => {
   if (buyBtn && !buyBtn.disabled) {
     console.log("buyyy");
     // use the product wrapper's variant id if there is one, otherwise the button's own
+    const root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || "/";
     const product = buyBtn.closest("[data-product]");
     const variantId = Number(
       product?.dataset.variantId || buyBtn.dataset.variantId,
@@ -182,7 +191,7 @@ document.addEventListener("click", async (e) => {
       const res = await fetch(`${root}cart/add.js`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] }),
+        body: JSON.stringify({ items: [{ id: variantId, quantity: avureQuantityFor(buyBtn) }] }),
       });
       if (!res.ok) throw new Error((await res.json()).description);
 

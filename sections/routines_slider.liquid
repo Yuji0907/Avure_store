@@ -11,10 +11,10 @@
         </a>
       {% endif %}
     </div>
-    <div class="routines-slider__track">
+    <div class="routines-slider__track" data-slider-track data-drag-slider>
       {% for product in collection.products %}
         {% comment %} <pre>{{product |json  }}</pre> {% endcomment %}
-        <div class="routin-product__card">
+        <a class="routin-product__card" href="{{ product.url }}">
           <div class="product-image__container">
             {{ product.featured_image | image_url: width: 500 | image_tag: class: 'product-image' }}
           </div>
@@ -35,13 +35,32 @@
               {% endif %}
             </span>
           </div>
-        </div>
+        </a>
       {% endfor %}
     </div>
   </div>
 </section>
 
 {% stylesheet %}
+  /* the whole card is the link to the product */
+  a.routin-product__card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  a.routin-product__card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+  /* mouse drag-to-scroll (script in snippets/concerns-slider.liquid): no snapping or clicks while dragging */
+  .routines-slider__track.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+  .routines-slider__track.is-dragging a {
+    pointer-events: none;
+  }
   .routines-slider {
     width: 100%;
   }
@@ -66,9 +85,12 @@
   }
   .routines-slider__title::before {
     content: '';
-    width: calc(32 * var(--fu));
+    /* one size for width, height and flex-basis, so the dot stays a circle when --size changes */
+    --size: calc(32 * var(--fu));
+    width: var(--size);
+    height: var(--size);
+    flex: 0 0 var(--size);
     aspect-ratio: 1;
-    flex: 0 0 calc(32 * var(--fu));
     border-radius: 50%;
     background: var(--bg-dark);
   }

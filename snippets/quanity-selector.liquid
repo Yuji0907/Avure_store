@@ -1,16 +1,27 @@
 
 
-<div class="quantity-selector_container" style="--quantity-selector-size: {{ size | default: '2rem' }};">
+{%- comment -%}
+  Quantity stepper. max = stock of the selected variant when Shopify tracks it and overselling is off,
+  otherwise no max (the size selector updates it on variant change). Read by assets/cart.js.
+{%- endcomment -%}
+{%- assign qty_variant = product.selected_or_first_available_variant -%}
+{%- assign qty_max = '' -%}
+{%- if qty_variant.inventory_management == 'shopify' and qty_variant.inventory_policy == 'deny' -%}
+  {%- assign qty_max = qty_variant.inventory_quantity | at_least: 1 -%}
+{%- endif -%}
+<div class="quantity-selector_container" data-quantity style="--quantity-selector-size: {{ size | default: '2rem' }};">
 {%- render 'icon-button', icon:"minus" -%}
 <input 
     class="quanity-input"
     type="number" 
-    name="quanity"
+    name="quantity"
     value="1"
     min="1"
     step="1"
-    max=""
-    aria-label="Quanity"
+    max="{{ qty_max }}"
+    inputmode="numeric"
+    data-quantity-input
+    aria-label="Quantity"
 >
 {%- render 'icon-button', icon:"plus" -%}
 
@@ -45,4 +56,50 @@
     background-color: red;
     margin: 0;
 }
+.quantity-selector_container .icon-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
 {%- endstylesheet -%}
+
+{%- javascript -%}
+  /* Quantity stepper: minus / plus (min 1, max from the input), typing a number; invalid or empty -> 1. */
+  (() => {
+    if (window.AvureQuantity) return;
+    const limit = (input) => {
+      const max = parseInt(input.max, 10);
+      return Number.isFinite(max) && max > 0 ? max : Infinity;
+    };
+    const sync = (box) => {
+      const input = box.querySelector('[data-quantity-input]');
+      if (!input) return;
+      const max = limit(input);
+      let value = parseInt(input.value, 10);
+      if (!Number.isFinite(value) || value < 1) value = 1;
+      if (value > max) value = max;
+      input.value = String(value);
+      const minus = box.querySelector('[data-action="minus"]');
+      const plus = box.querySelector('[data-action="plus"]');
+      if (minus) minus.disabled = value <= 1;
+      if (plus) plus.disabled = value >= max;
+    };
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quantity] [data-action]');
+      if (!btn) return;
+      const box = btn.closest('[data-quantity]');
+      const input = box.querySelector('[data-quantity-input]');
+      const step = btn.dataset.action === 'plus' ? 1 : -1;
+      input.value = String((parseInt(input.value, 10) || 1) + step);
+      sync(box);
+    });
+    document.addEventListener('change', (e) => {
+      const input = e.target.closest('[data-quantity-input]');
+      if (input) sync(input.closest('[data-quantity]'));
+    });
+    const initAll = () => document.querySelectorAll('[data-quantity]').forEach(sync);
+    window.AvureQuantity = { sync, initAll };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
+    else initAll();
+    document.addEventListener('shopify:section:load', initAll);
+  })();
+{%- endjavascript -%}

@@ -1041,7 +1041,7 @@
     width: calc(15 * var(--fu));
     height: calc(15 * var(--fu));
   }
-  body #MainContent .product-variant_container .quanity-input {
+  body #MainContent .product-variant_container [data-quantity-input] {
     width: calc(24 * var(--fu));
     font-family: var(--text-font-primary);
     color: #292929;
