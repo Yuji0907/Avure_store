@@ -2,12 +2,22 @@
 
 <div class="claims-wrapper">
   <div class="claims-container">
-    {%- for claim in claims -%}
-      <div class="claim-item__container">
-        <h1 class="stat-number">{{ claim.stat_number.value }}</h1>
-        <p class="stat-text">{{ claim.stat_text.value }}</p>
-      </div>
-    {%- endfor -%}
+    {%- comment -%} Section blocks win; without blocks, the claims metaobjects are used {%- endcomment -%}
+    {%- if section.blocks.size > 0 -%}
+      {%- for block in section.blocks -%}
+        <div class="claim-item__container" {{ block.shopify_attributes }}>
+          <h1 class="stat-number">{{ block.settings.stat_number | escape }}</h1>
+          <p class="stat-text">{{ block.settings.stat_text | escape }}</p>
+        </div>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for claim in claims -%}
+        <div class="claim-item__container">
+          <h1 class="stat-number">{{ claim.stat_number.value }}</h1>
+          <p class="stat-text">{{ claim.stat_text.value }}</p>
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
   </div>
 </div>
 
@@ -168,6 +178,27 @@
     {
       "name": "Claims"
     }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "claim",
+      "name": "Claim",
+      "settings": [
+        {
+          "type": "text",
+          "id": "stat_number",
+          "label": "Number",
+          "default": "100%"
+        },
+        {
+          "type": "text",
+          "id": "stat_text",
+          "label": "Label",
+          "default": "Doses Stated"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6
 }
 {% endschema %}

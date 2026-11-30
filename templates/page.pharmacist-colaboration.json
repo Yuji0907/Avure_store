@@ -17,15 +17,82 @@
     "claims": {
       "type": "claims",
       "name": "claims",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "claim_1": {
+          "type": "claim",
+          "settings": {
+            "stat_number": "100%",
+            "stat_text": "Doses Stated"
+          }
+        },
+        "claim_2": {
+          "type": "claim",
+          "settings": {
+            "stat_number": "+12",
+            "stat_text": "Skin Profiles"
+          }
+        },
+        "claim_3": {
+          "type": "claim",
+          "settings": {
+            "stat_number": "+90",
+            "stat_text": "Partner Pharmacies"
+          }
+        }
+      },
+      "block_order": [
+        "claim_1",
+        "claim_2",
+        "claim_3"
+      ]
     },
     "faqs": {
       "type": "faqs",
       "name": "faqs",
       "settings": {
-        "show_header": false,
-        "first_open": true
-      }
+        "show_header": true,
+        "first_open": true,
+        "eyebrow": "//FAQS",
+        "heading": "Hello again",
+        "open_items": "1,3"
+      },
+      "blocks": {
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "How Do I Order?",
+            "answer": "<p>Send us the collaboration form. We’ll reply within [2 working days] with the pharmacy price list and the formula sheets. Once you’ve chosen your products, you can order by [phone, WhatsApp or email]. We deliver within [3 to 5 working days]. The minimum first order is [X units / X DA].</p>"
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "Do You Offer Training Or Samples?",
+            "answer": "<p>[ANSWER FROM CLIENT]</p>"
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "Are You Only Working With Pharmacists?",
+            "answer": "<p>Dermatologists and doctors are welcome too. Choose your role in the form and we'll route your request to the right person on our team.</p>"
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "Do I Need To Stock The Full Range?",
+            "answer": "<p>[ANSWER FROM CLIENT]</p>"
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3",
+        "question_4"
+      ]
     },
     "science": {
       "type": "science-behinde-avure",

@@ -31,10 +31,12 @@
       </div>
       {%- if section.settings.cta != blank -%}
         <div class="btton-wrrapper">
-          <a href="/pages/colab-form">
-            <button data-style="light" class=" avure-outline-button   colab-btn " type="btn">
-              {{ section.settings.cta | escape }}
-            </button>
+          <a
+            href="{{ section.settings.cta_link | default: '/pages/colab' }}"
+            data-style="light"
+            class="avure-outline-button colab-btn"
+          >
+            {{- section.settings.cta | escape -}}
           </a>
         </div>
       {%- endif -%}
@@ -43,6 +45,15 @@
 </section>
 
 {% stylesheet %}
+  /* the CTA is a link styled as the outline button */
+  a.colab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+  }
   .section-hero {
     width: 100%;
     display: flex;
@@ -215,6 +226,12 @@
       "id": "cta",
       "label": "call to action",
       "default": "collaborate now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link",
+      "info": "Leave empty to use /pages/colab (the pharmacist collaboration page)."
     },
     {
       "type": "header",
