@@ -1,74 +1,11 @@
-{%- assign k = 0 -%}
-{%- assign reverse = true -%}
-{% assign feedbacks = shop.metaobjects.feedback.values %}
-{%- capture feedback_groups -%}
-  {%- for feedback in feedbacks -%}
-    {%- assign pos = forloop.index0 | modulo: 2 -%}
-    {%- assign posf = forloop.index0  -%}
-
-    {%- if pos == 0 -%}
-      {%- assign k = forloop.index0 -%}
-      {%- if reverse -%}
-        <div class="feedbacks-row"  style="--direction: normal;">
-        {%- assign reverse = false -%} 
-        {%- else -%}
-          <div class="feedbacks-row" style="--direction: reverse;">
-          {%- assign reverse = true -%} 
-  
-      {%- endif -%}
-    {%- endif -%}
-
-      {%- assign full_name = feedback.full_name.value | strip -%}
-      {%- assign name_parts = full_name | split: ' ' -%}
-      {%- if name_parts.size > 1 -%}
-        {%- assign last_initial = name_parts.last | slice: 0, 1 -%}
-        {%- assign masked_name = name_parts.first | append: ' ' | append: last_initial | append: '****' -%}
-      {%- else -%}
-        {%- assign masked_name = full_name -%}
-      {%- endif -%}
-      <div class="feedbacks__wrapper">
-        <div class="feedback-header">
-          <div class="user">
-            <p>@{{ masked_name }}</p>
-            <span>{{ feedback.type.value }}</span>
-          </div>
-          {%- assign rating_number = feedback.rating.value.rating | default: feedback.rating.value | times: 1 -%}{%- render 'rating', rating: rating_number -%}
-        </div>
-        <p>{{ feedback.feedback.value }}</p>
-      </div>
-      
-    {%- if pos == 1 or forloop.last -%}
-      {% comment %} {%- assign posf = posf | plus :1 -%} {% endcomment %}
-      {%- for feedback in feedbacks -%}
-
-        
-        {%- if forloop.index0 >= k and forloop.index0 <=posf  -%}
-          
-        {%- assign full_name = feedback.full_name.value | strip -%}
-        {%- assign name_parts = full_name | split: ' ' -%}
-        {%- if name_parts.size > 1 -%}
-          {%- assign last_initial = name_parts.last | slice: 0, 1 -%}
-          {%- assign masked_name = name_parts.first | append: ' ' | append: last_initial | append: '******' -%}
-        {%- else -%}
-          {%- assign masked_name = full_name -%}
-        {%- endif -%}
-        <div class="feedbacks__wrapper">
-            <div class="feedback-header">
-              <div class="user">
-                <p>@{{ masked_name }}</p>
-                <span>{{ feedback.type.value }}</span>
-              </div>
-              {%- assign rating_number = feedback.rating.value.rating | default: feedback.rating.value | times: 1 -%}{%- render 'rating', rating: rating_number -%}
-            </div>
-            <p>{{ feedback.feedback.value }}</p>
-        </div>
-        {%- endif -%}
-
-      {%- endfor -%}
-      </div>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
+{%- liquid
+  assign feedbacks = shop.metaobjects.feedback.values
+  assign feedback_count = feedbacks.size
+  assign row_count = section.settings.rows | default: 3
+  if feedback_count < row_count
+    assign row_count = feedback_count
+  endif
+-%}
 
 <section class="feedbacks-wrapper">
   <div class="feedbacks-container">
@@ -84,115 +21,263 @@
       </p>
     </div>
 
-    <div class="feedbacks-carousel">
-      {{ feedback_groups }}
-    </div>
+    {%- if row_count > 0 -%}
+      {%- comment -%}
+        Reviews are spread over the rows round-robin (review i -> row i % rows). Each row's track holds
+        its set of cards (repeated until it is wider than any screen) and then the same set again,
+        hidden from assistive tech. The track moves left by exactly one set, so the loop point can't
+        be seen. Speed (px/s), duration and the per-row start offset are set by the script below.
+      {%- endcomment -%}
+      <div
+        class="feedbacks-carousel"
+        data-feedbacks-marquee
+        data-speed="{{ section.settings.speed }}"
+      >
+        {%- for r in (1..row_count) -%}
+          {%- assign row_index = forloop.index0 -%}
+          {%- assign row_size = 0 -%}
+          {%- capture row_set -%}
+            {%- for feedback in feedbacks -%}
+              {%- assign slot = forloop.index0 | modulo: row_count -%}
+              {%- if slot == row_index -%}
+                {%- assign row_size = row_size | plus: 1 -%}
+                {%- render 'feedback-card', feedback: feedback -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- comment -%} repeat short rows: at least 6 cards per set (6 x 401 Figma px is wider than any screen) {%- endcomment -%}
+          {%- assign repeats = 6 | plus: row_size | minus: 1 | divided_by: row_size -%}
+          {%- capture set_a -%}
+            {%- for i in (1..repeats) -%}{{ row_set }}{%- endfor -%}
+          {%- endcapture -%}
+          {%- assign set_size = row_size | times: repeats -%}
+          {%- assign row_mod = row_index | modulo: 2 -%}
+          <div class="feedbacks-row" data-row="{{ row_index }}">
+            <div
+              class="feedbacks-track"
+              data-feedbacks-track
+              data-set-size="{{ set_size }}"
+              style="--direction: {% if row_mod == 1 %}reverse{% else %}normal{% endif %};"
+            >
+              {{- set_a -}}
+              {{- set_a | replace: 'class="feedbacks__wrapper"', 'class="feedbacks__wrapper" aria-hidden="true" data-copy' -}}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
   </div>
 </section>
 
 {%- stylesheet -%}
+  /* --fb-u: one Figma px for the reviews (phones: --fu; set larger screens in the section style). */
   .feedbacks-wrapper {
+    --fb-u: var(--fu);
+    --fb-gap: calc(8 * var(--fb-u));
     width: 100%;
-    overflow-x: hidden;
-    gap: calc(64 * var(--fu));
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     margin-block: calc(128 * var(--fu));
-    padding: calc(64 * var(--fu));
+    padding: calc(64 * var(--fu)) 0;
     background-color: var(--bg-elevated);
-    div {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
+  }
+  .feedbacks-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .feedbacks-header {
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    h2,
+    h1,
+    p {
+      color: var(--text-color-dark);
     }
-    .feedbacks-container {
-      width: 100%;
-      gap: calc(64 * var(--fu));
-      .feedbacks-header {
-        width: 80%;
-        h2,
-        h1,
-        p {
-          color: var(--text-color-dark);
-        }
-        .feedbacks-title {
-          font-family: var(--text-font-accent);
-          font-weight: 500;
-        }
-        .feedbacks-heading {
-          font-family: var(--text-font-primary);
-          font-weight: 600;
-        }
-        .feedbacks-description {
-          width: 80%;
-          font-family: var(--text-font-secondary);
-          color: var(--text-color-muted);
-        }
-      }
-      .feedbacks-carousel {
-        width: 100%;
-        display: flex;
+    .feedbacks-title {
+      font-family: var(--text-font-accent);
+      font-weight: 500;
+    }
+    .feedbacks-heading {
+      font-family: var(--text-font-primary);
+      font-weight: 600;
+    }
+    .feedbacks-description {
+      width: 80%;
+      font-family: var(--text-font-secondary);
+      color: var(--text-color-muted);
+    }
+  }
 
-        flex-direction: column;
-        gap: calc(32 * var(--fu));
-        padding: 0;
-        .feedbacks-row {
-          width: 100%;
-          display: flex;
-          flex-grow: 1;
-          flex-direction: row;
-          flex-wrap: nowrap;
-          gap: calc(32 * var(--fu));
-          justify-content: flex-start;
-          transform: translateX(calc(calc(-120 * var(--fu)) * var(--row-index)));
-          animation: infinite-scroll 20s linear infinite;
-          animation-direction: var(--direction, normal);
-        }
-        .feedbacks__wrapper {
-          flex: 0 0 calc(460 * var(--fu));
-          width: calc(460 * var(--fu));
-          min-width: calc(460 * var(--fu));
-          height: calc(262 * var(--fu));
-          max-height: calc(262 * var(--fu));
-          padding-inline: calc(28.8 * var(--fu));
-          padding-block: calc(22.4 * var(--fu));
+  /* Rows run edge to edge; the section clips them */
+  .feedbacks-carousel {
+    width: 100%;
+    margin-top: calc(40 * var(--fb-u));
+    display: flex;
+    flex-direction: column;
+    gap: var(--fb-gap);
+  }
+  .feedbacks-row {
+    width: 100%;
+    overflow: visible;
+  }
+  .feedbacks-track {
+    display: flex;
+    width: max-content;
+    gap: var(--fb-gap);
+    animation: feedbacks-marquee var(--duration, 60s) linear infinite;
+    animation-direction: var(--direction, normal);
+    animation-delay: var(--delay, 0s);
+    will-change: transform;
+  }
+  /* half the track is exactly one set + one gap */
+  @keyframes feedbacks-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-50% - var(--fb-gap) / 2));
+    }
+  }
+  .feedbacks-row:hover .feedbacks-track,
+  .feedbacks-row:focus-within .feedbacks-track {
+    animation-play-state: paused;
+  }
 
-          display: flex;
-          flex-direction: column;
-          background-color: var(--bg-light);
-          border-radius: calc(28.8 * var(--fu));
-          box-shadow: 0px 2px calc(8 * var(--fu)) var(--shadow-clr-dark);
-          font-family: var(--text-font-secondary);
-          gap: calc(16 * var(--fu));
-          .feedback-header {
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
+  /* Card: 401 x 131 Figma px, radius 10, #F9FAF9 */
+  .feedbacks__wrapper {
+    flex: 0 0 auto;
+    width: calc(401 * var(--fb-u));
+    height: calc(131 * var(--fb-u));
+    padding: calc(20 * var(--fb-u)) calc(12 * var(--fb-u)) calc(12 * var(--fb-u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--fb-u));
+    overflow: hidden;
+    border-radius: calc(10 * var(--fb-u));
+    background-color: #f9faf9;
+    font-family: var(--text-font-primary);
+    color: #1d1d1b;
+  }
+  .feedbacks__wrapper .feedback-header {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(8 * var(--fb-u));
+  }
+  .feedbacks__wrapper .feedback-header .user {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(2 * var(--fb-u));
+    min-width: 0;
+  }
+  .feedbacks__wrapper .feedback-header .user p {
+    font-family: var(--text-font-primary);
+    font-weight: 400;
+    color: #1d1d1b;
+  }
+  .feedbacks__wrapper .feedback-header .user span {
+    font-family: var(--text-font-primary);
+    font-weight: 400;
+    color: #545451;
+  }
+  .feedbacks__wrapper .feedback-header .rating {
+    flex-shrink: 0;
+    gap: calc(2 * var(--fb-u));
+  }
+  .feedbacks__wrapper .feedback-header .rating svg {
+    width: calc(12 * var(--fb-u));
+    height: calc(12 * var(--fb-u));
+  }
+  /* review text fills what's left of the card and is clamped to 3 lines */
+  .feedbacks__wrapper > p {
+    min-height: 0;
+    font-family: var(--text-font-primary);
+    font-weight: 400;
+    color: #1d1d1b;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
 
-            .user {
-              width: fit-content;
-              align-items: flex-start;
-              gap: 0;
-
-              p {
-                font-weight: 600;
-              }
-              span {
-                color: var(--text-color-muted);
-              }
-            }
-            div.rating {
-              flex-direction: row;
-              width: auto;
-              flex-shrink: 0;
-              gap: 2px;
-            }
-          }
-        }
-      }
+  /* Reduced motion: no animation; each row scrolls by hand and snaps to a card */
+  @media (prefers-reduced-motion: reduce) {
+    .feedbacks-row {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .feedbacks-row::-webkit-scrollbar {
+      display: none;
+    }
+    .feedbacks-track {
+      animation: none;
+      padding-inline: calc(37 * var(--fb-u));
+    }
+    .feedbacks__wrapper {
+      scroll-snap-align: start;
+    }
+    .feedbacks__wrapper[data-copy] {
+      display: none;
     }
   }
 {%- endstylesheet -%}
+
+{%- javascript -%}
+  /* Reviews marquee: same speed (px/s) on every row, Figma stagger as the start offset.
+     period = distance from the first card to its copy in the second set = one set + one gap. */
+  (() => {
+    /* Figma start offsets of rows 1-3 (x -105, -10, -224 in the 768 frame); further rows reuse them */
+    const OFFSETS = [105, 10, 224];
+    const setup = (carousel) => {
+      const speed = Math.max(1, parseFloat(carousel.dataset.speed) || 40);
+      const tracks = carousel.querySelectorAll('[data-feedbacks-track]');
+      tracks.forEach((track, i) => {
+        const cards = track.children;
+        const setSize = parseInt(track.dataset.setSize, 10) || cards.length / 2;
+        if (!cards[setSize]) return;
+        const period = cards[setSize].offsetLeft - cards[0].offsetLeft;
+        if (!period) return;
+        const duration = period / speed;
+        /* one Figma px on this screen, from the card width (401 Figma px) */
+        const unit = cards[0].getBoundingClientRect().width / 401;
+        const offset = (OFFSETS[i % OFFSETS.length] * unit) % period;
+        const reverse = getComputedStyle(track).getPropertyValue('--direction').trim() === 'reverse';
+        /* a negative delay starts the animation part-way: that far along = the offset */
+        const along = reverse ? period - offset : offset;
+        track.style.setProperty('--duration', `${duration}s`);
+        track.style.setProperty('--delay', `${-(along / speed)}s`);
+      });
+    };
+    const initAll = () => {
+      document.querySelectorAll('[data-feedbacks-marquee]').forEach((carousel) => {
+        setup(carousel);
+        if (!carousel.dataset.observed && 'ResizeObserver' in window) {
+          carousel.dataset.observed = 'true';
+          let last = carousel.clientWidth;
+          new ResizeObserver(() => {
+            if (carousel.clientWidth === last) return;
+            last = carousel.clientWidth;
+            setup(carousel);
+          }).observe(carousel);
+        }
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
+    else initAll();
+    window.addEventListener('load', initAll);
+    document.addEventListener('shopify:section:load', initAll);
+  })();
+{%- endjavascript -%}
 
 {%- comment -%}
   Typography is in {% style %} because {% stylesheet %} can't use Liquid. Scoped to this section instance.
@@ -227,21 +312,21 @@
 
   /* Card name */
   #shopify-section-{{ section.id }} .feedbacks__wrapper .feedback-header .user p {
-    font-size: calc({{ section.settings.card_name_size }} * var(--fu));
+    font-size: calc({{ section.settings.card_name_size }} * var(--fb-u));
     letter-spacing: {{ section.settings.card_name_letter_spacing | divided_by: 100.0 }}em;
     line-height: {{ section.settings.card_name_line_height | divided_by: 100.0 }};
   }
 
   /* Card type */
   #shopify-section-{{ section.id }} .feedbacks__wrapper .feedback-header .user span {
-    font-size: calc({{ section.settings.card_type_size }} * var(--fu));
+    font-size: calc({{ section.settings.card_type_size }} * var(--fb-u));
     letter-spacing: {{ section.settings.card_type_letter_spacing | divided_by: 100.0 }}em;
     line-height: {{ section.settings.card_type_line_height | divided_by: 100.0 }};
   }
 
   /* Card rating */
   #shopify-section-{{ section.id }} .feedbacks__wrapper .feedback-header > p {
-    font-size: calc({{ section.settings.card_rating_size }} * var(--fu));
+    font-size: calc({{ section.settings.card_rating_size }} * var(--fb-u));
     letter-spacing: {{ section.settings.card_rating_letter_spacing | divided_by: 100.0 }}em;
     line-height: {{ section.settings.card_rating_line_height | divided_by: 100.0 }};
   }
@@ -249,7 +334,7 @@
   /* Card feedback text */
   #shopify-section-{{ section.id }} .feedbacks__wrapper > p {
     width: 100%;
-    font-size: calc({{ section.settings.card_body_size }} * var(--fu));
+    font-size: calc({{ section.settings.card_body_size }} * var(--fb-u));
     letter-spacing: {{ section.settings.card_body_letter_spacing | divided_by: 100.0 }}em;
     line-height: {{ section.settings.card_body_line_height | divided_by: 100.0 }};
     text-align: {{ section.settings.card_body_alignment }};
@@ -261,12 +346,16 @@
     #shopify-section-{{ section.id }} .feedbacks-title { font-size: 11px; line-height: 1.4; }
     #shopify-section-{{ section.id }} .feedbacks-heading { font-size: 24px; line-height: 1.1; }
     #shopify-section-{{ section.id }} .feedbacks-description { font-size: 13px; line-height: 1.4; }
-    #shopify-section-{{ section.id }} .feedbacks__wrapper .feedback-header .user p { font-size: 13px; }
-    #shopify-section-{{ section.id }} .feedbacks__wrapper .feedback-header .user span { font-size: 11px; }
-    #shopify-section-{{ section.id }} .feedbacks__wrapper .feedback-header > p { font-size: 12px; }
-    #shopify-section-{{ section.id }} .feedbacks__wrapper > p { font-size: 12px; letter-spacing: 0em; }
   }
   /* auto:freeze-end */
+
+  /* Tablet/desktop: the review cards keep their Figma proportions (unit = 100vw / 768),
+     capped at 1px (Figma size at 1:1: a 401 x 131 card, 16px review text). */
+  @media (min-width: 768px) {
+    #shopify-section-{{ section.id }} .feedbacks-wrapper {
+      --fb-u: clamp(0.5px, calc(100vw / 768), 1px);
+    }
+  }
 {% endstyle %}
 
 {% schema %}
@@ -290,6 +379,30 @@
       "id": "description",
       "label": "Description",
       "default": "We have collected +100 reviews,all from verified purchases."
+    },
+    {
+      "type": "header",
+      "content": "Reviews marquee"
+    },
+    {
+      "type": "range",
+      "id": "rows",
+      "label": "Rows",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Speed",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 40,
+      "info": "Pixels per second, the same on every row."
     },
     {
       "type": "header",

@@ -824,47 +824,7 @@
     height: calc(421 * var(--fu));
     border-radius: calc(16 * var(--fu));
   }
-  /* feedback cards: 401x131 r10 #F9FAF9, 8 apart (rows and cards), padding 20 12; 41 below the text */
-  body #MainContent .feedbacks-wrapper .feedbacks-carousel {
-    margin-top: calc(41 * var(--fu));
-    gap: calc(8 * var(--fu));
-  }
-  body #MainContent .feedbacks-wrapper .feedbacks-row {
-    gap: calc(8 * var(--fu));
-  }
-  body #MainContent .feedbacks-wrapper .feedbacks__wrapper {
-    flex: 0 0 calc(401 * var(--fu));
-    width: calc(401 * var(--fu));
-    min-width: calc(401 * var(--fu));
-    height: calc(131 * var(--fu));
-    max-height: calc(131 * var(--fu));
-    padding: calc(20 * var(--fu)) calc(12 * var(--fu));
-    border-radius: calc(10 * var(--fu));
-    background-color: #f9faf9;
-  }
-  body #MainContent .feedbacks__wrapper .feedback-header .user p {
-    font-family: var(--text-font-primary);
-    font-weight: 400;
-    color: #1d1d1b;
-  }
-  body #MainContent .feedbacks__wrapper .feedback-header .user span {
-    font-family: var(--text-font-primary);
-    font-weight: 400;
-    color: #545451;
-  }
-  body #MainContent .feedbacks__wrapper .rating {
-    gap: calc(2 * var(--fu));
-  }
-  body #MainContent .feedbacks__wrapper .rating svg {
-    width: calc(12 * var(--fu));
-    height: calc(12 * var(--fu));
-  }
-  body #MainContent .feedbacks__wrapper > p {
-    margin-top: calc(10 * var(--fu));
-    font-family: var(--text-font-primary);
-    font-weight: 400;
-    color: #1d1d1b;
-  }
+  /* review rows and cards: sections/customer-feedbacks.liquid */
 
   /* The science behind Avure: 850 high, text left at x65; eyebrow JBM 16/500, title Acumin 40/40 (14 below),
      text Acumin 20/22 (11 below); pillars 457x457 #D8E5F0, 12 apart, 68 below; caption JBM 20 bold 20 below */

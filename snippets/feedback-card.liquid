@@ -1,0 +1,28 @@
+{%- comment -%}
+  One customer review card (feedback metaobject).
+  Usage: {% render 'feedback-card', feedback: feedback %}
+  The name is masked once here: "Sabrine Kerroum" -> "@Sabrine K****".
+{%- endcomment -%}
+{%- liquid
+  assign full_name = feedback.full_name.value | strip
+  assign name_parts = full_name | split: ' '
+  if name_parts.size > 1
+    assign last_initial = name_parts.last | slice: 0, 1
+    assign masked_name = name_parts.first | append: ' ' | append: last_initial | append: '****'
+  else
+    assign masked_name = full_name
+  endif
+  assign rating_number = feedback.rating.value.rating | default: feedback.rating.value | times: 1
+-%}
+<div class="feedbacks__wrapper">
+  <div class="feedback-header">
+    <div class="user">
+      <p>@{{ masked_name }}</p>
+      {%- if feedback.type.value != blank -%}
+        <span>{{ feedback.type.value }}</span>
+      {%- endif -%}
+    </div>
+    {%- render 'rating', rating: rating_number -%}
+  </div>
+  <p>{{ feedback.feedback.value }}</p>
+</div>
