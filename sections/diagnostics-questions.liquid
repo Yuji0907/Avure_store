@@ -51,7 +51,7 @@
     <p class="skin-quiz__eyebrow">{{ section.settings.label | escape }}</p>
 
     <fieldset class="skin-quiz__step" data-step>
-      <legend class="skin-quiz__question" data-question></legend>
+      <legend class="skin-quiz__question" data-question tabindex="-1"></legend>
       <p class="skin-quiz__subtitle" data-subtitle hidden></p>
       <div class="skin-quiz__chips" data-chips></div>
     </fieldset>
@@ -448,9 +448,28 @@
         }
       };
 
+      /* Next button: a single-choice question moves on by itself when answered, so Next is hidden there,
+         unless the question was already answered when we arrived (the user came back with Previous).
+         visibility (not display) keeps the button's space, so nothing shifts. */
+      let renderedStep = -1;
+      let answeredOnEntry = false;
+      let pendingAdvance = 0;
+      const AUTO_ADVANCE_MS = 350;
+      const cancelAdvance = () => {
+        clearTimeout(pendingAdvance);
+        pendingAdvance = 0;
+      };
+      /* after moving to another question, focus its heading so screen readers read it */
+      const focusQuestion = () => $('[data-question]').focus({ preventScroll: true });
+
       const renderStep = () => {
         const q = EXPRESS[state.step];
         const a = A();
+        if (renderedStep !== state.step) {
+          renderedStep = state.step;
+          answeredOnEntry = isAnswered(q);
+        }
+        nextBtn.style.visibility = q.type === 'single' && !answeredOnEntry ? 'hidden' : '';
         $('[data-question]').textContent = q.label;
         const sub = $('[data-subtitle]');
         sub.hidden = !q.hint;
@@ -502,6 +521,8 @@
       root.querySelector('[data-chips]').addEventListener('click', (e) => {
         const b = e.target.closest('.skin-quiz__chip');
         if (!b) return;
+        /* an auto-advance is pending: ignore further taps (a quick double tap must not skip a question) */
+        if (pendingAdvance) return;
         const q = EXPRESS[state.step];
         const a = A();
         const kind = b.dataset.kind;
@@ -539,18 +560,18 @@
         }
         save();
         renderStep();
-      });
-
-      prevBtn.addEventListener('click', () => {
-        const i = nextIndex(state.step, -1);
-        if (i >= 0) {
-          state.step = i;
-          save();
-          renderStep();
+        /* single choice: show the selection, then move on the same way as the Next button
+           (also when the already-selected answer is tapped again) */
+        if (kind === 'single') {
+          pendingAdvance = setTimeout(() => {
+            pendingAdvance = 0;
+            goNext();
+          }, AUTO_ADVANCE_MS);
         }
       });
 
-      nextBtn.addEventListener('click', () => {
+      /* Next button and auto-advance share this path */
+      const goNext = () => {
         const q = EXPRESS[state.step];
         if (!isAnswered(q)) {
           error.hidden = false;
@@ -561,9 +582,26 @@
           state.step = i;
           save();
           renderStep();
+          focusQuestion();
         } else {
           showView('final');
         }
+      };
+
+      prevBtn.addEventListener('click', () => {
+        cancelAdvance();
+        const i = nextIndex(state.step, -1);
+        if (i >= 0) {
+          state.step = i;
+          save();
+          renderStep();
+          focusQuestion();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        cancelAdvance();
+        goNext();
       });
 
       /* ---------- engine ---------- */
@@ -1526,6 +1564,10 @@
     font-family: var(--text-font-primary);
     font-weight: 700;
     color: var(--text-color-secondary);
+  }
+  /* the question heading takes focus after each step (for screen readers); it is not a control */
+  .skin-quiz__question:focus {
+    outline: none;
   }
 {%- endstylesheet -%}
 
