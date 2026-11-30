@@ -102,12 +102,9 @@
       const max = resolveLength(outer, '--swipe-card-max') || window.innerWidth * 0.6;
       let card = max;
       if (imageSelector && track.firstElementChild.querySelector(imageSelector)) {
-        /* room for the cards = pinned height - paddings - what sits above the cards. Measured from the
-           top of the pinned content (not of the pinned box), so a centred layout can't hide an overflow. */
         const stickyStyle = getComputedStyle(sticky);
-        const contentTop = (sticky.firstElementChild || viewport).getBoundingClientRect().top;
-        const above = viewport.getBoundingClientRect().top - contentTop;
-        const room = sticky.clientHeight - px(stickyStyle.paddingTop) - px(stickyStyle.paddingBottom) - above;
+        const viewportTop = viewport.getBoundingClientRect().top - sticky.getBoundingClientRect().top;
+        const room = sticky.clientHeight - px(stickyStyle.paddingBottom) - viewportTop;
         /* text height measured at the max width, then once more at the resulting width (narrower cards
            can wrap one more line); two fixed passes, then done */
         card = Math.min(max, (room - textHeight(max)) / ratio);

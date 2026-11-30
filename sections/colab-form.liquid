@@ -1,20 +1,6 @@
 {%- assign roles = section.settings.roles | newline_to_br | split: '<br />' -%}
 {% assign contact_form_success = false %}
-<section class="get-in-touch__section colab-form">
-  {%- if section.settings.background_image != blank -%}
-    {%- comment -%} Desktop: full-bleed photo behind the form card (hidden on phones) {%- endcomment -%}
-    <div class="colab-form__bg">
-      {{
-        section.settings.background_image
-        | image_url: width: 2400
-        | image_tag:
-          alt: section.settings.background_image_alt,
-          loading: 'eager',
-          sizes: '100vw',
-          widths: '1024, 1440, 1920, 2400'
-      }}
-    </div>
-  {%- endif -%}
+<section class="get-in-touch__section">
   <div class="get-in-touch__wrapper">
     <div class="header-container">
       <h2>{{ section.settings.label | escape }}</h2>
@@ -26,53 +12,51 @@
     {% form 'contact', class: 'get-in-touch__form' %}
       {% assign contact_form_success = form.posted_successfully? %}
       {{ form.errors | default_errors }}
-      {%- comment -%}
-        Field order and labels follow Figma. Each label is drawn over the empty field (so the required
-        "*" can be red); the input keeps a one-space placeholder only so CSS can tell when it is empty.
-        Names, types and required flags are unchanged.
-      {%- endcomment -%}
-      <label class="colab-field">
-        <input class="avure-input" type="text" name="contact[Pharmacy name]" data-success-pharmacy placeholder=" " aria-label="Pharmacy name" required>
-        <span class="colab-field__label" aria-hidden="true">Pharmacy Name<span class="colab-field__req">*</span></span>
-        <span class="colab-field__error">Please enter the pharmacy name.</span>
-      </label>
-      <label class="colab-field">
-        <input class="avure-input" type="text" name="contact[Pharmacy address]" placeholder=" " aria-label="Pharmacy Address" required>
-        <span class="colab-field__label" aria-hidden="true">Pharmacy Address<span class="colab-field__req">*</span></span>
-        <span class="colab-field__error">Please enter the pharmacy address.</span>
-      </label>
-      <label class="colab-field">
-        <input class="avure-input" type="text" name="contact[name]" placeholder=" " aria-label="Your name" autocomplete="name" required data-success-name>
-        <span class="colab-field__label" aria-hidden="true">Your Name<span class="colab-field__req">*</span></span>
-        <span class="colab-field__error">Please enter your name.</span>
-      </label>
-      <div class="colab-field colab-field--select">
-        {%- render 'avure-combo', combo_placeholder: ' ', options: roles, name: 'role' -%}
-        <span class="colab-field__label" aria-hidden="true">Your Role<span class="colab-field__req">*</span></span>
-      </div>
-      <label class="colab-field">
-        <input class="avure-input" type="tel" name="contact[phone]" placeholder=" " aria-label="Phone number" autocomplete="tel">
-        <span class="colab-field__label" aria-hidden="true">Phone<span class="colab-field__req">*</span></span>
-        <span class="colab-field__error">Please Enter A Phone Number We Can Reach You On.</span>
-      </label>
-      <label class="colab-field">
-        <input class="avure-input" type="email" name="contact[email]" placeholder=" " aria-label="Email" autocomplete="email" required>
-        <span class="colab-field__label" aria-hidden="true">Email<span class="colab-field__req">*</span></span>
-        <span class="colab-field__error">Please enter a valid email address.</span>
-      </label>
-      <div class="colab-field colab-field--select">
-        {%- render 'avure-combo', combo_placeholder: ' ', options: roles, name: 'like' -%}
-        <span class="colab-field__label" aria-hidden="true">What Would You Like?<span class="colab-field__req">*</span></span>
-      </div>
-      <label class="colab-field colab-field--area">
-        <textarea class="avure-area" name="contact[body]" placeholder=" " aria-label="Tell us about your collaboration idea" required></textarea>
-        <span class="colab-field__label" aria-hidden="true">Message</span>
-        <span class="colab-field__error">Please tell us about your request.</span>
-      </label>
+      <input
+        class="avure-input"
+        type="text"
+        name="contact[Pharmacy name]"
+        data-success-pharmacy
+        placeholder="Pharmacy name"
+        aria-label="Pharmacy name"
+        required
+      >
+      <input
+        class="avure-input"
+        type="text"
+        name="contact[Pharmacy address]"
+        placeholder="Pharmacy Address"
+        aria-label="Pharmacy Address"
+        required
+      >
+      <input class="avure-input" type="text" name="contact[name]" placeholder="Your name" aria-label="Your name" autocomplete="name" required data-success-name>
+      {%- render 'avure-combo', combo_placeholder: 'Select your role...', options: roles, name: 'role' -%}
+      <input
+        class="avure-input"
+        type="email"
+        name="contact[email]"
+        placeholder="Email"
+        aria-label="Email"
+        autocomplete="email"
+        required
+      >
+      <input
+        class="avure-input"
+        type="phone"
+        name="contact[phone]"
+        placeholder="Phone number"
+        aria-label="Phone number"
+        autocomplete="tel"
+      >
+      {%- render 'avure-combo', combo_placeholder: 'What would you like?', options: roles, name: 'like' -%}
+      <textarea
+        class="avure-area "
+        name="contact[body]"
+        placeholder="Tell us about your collaboration idea"
+        aria-label="Tell us about your collaboration idea"
+        required
+      ></textarea>
       <button class="avure-button" type="submit">{{ section.settings.button_label | escape }}</button>
-      {%- if section.settings.privacy_note != blank -%}
-        <p class="colab-form__note">{{ section.settings.privacy_note | escape }}</p>
-      {%- endif -%}
     {% endform %}
   </div>
   {% if contact_form_success %}
@@ -88,7 +72,7 @@
         {{
           section.settings.success_image
           | image_url: width: 2000
-          | image_tag: alt: section.settings.success_image.alt, loading: 'eager', class: 'success__image'
+          | image_tag: alt: section.settings.success_image.alt, loading: 'eager', class: 'pharma-colab__image'
         }}
       {%- else -%}
         <img
@@ -220,65 +204,6 @@
       font-weight: 600;
     }
   }
-
-  /* Fields: the label is drawn over the empty field (red "*"), hidden once there is a value.
-     --field-h / --field-pad match the field height and text inset at each breakpoint. */
-  .colab-field {
-    --field-h: calc(93 * var(--fu));
-    --field-pad: calc(31 * var(--fu) + 1px);
-    position: relative;
-    display: block;
-    width: 100%;
-  }
-  .colab-field__label {
-    position: absolute;
-    top: calc(var(--field-h) / 2);
-    left: var(--field-pad);
-    transform: translateY(-50%);
-    z-index: 1;
-    pointer-events: none;
-    font-family: var(--text-font-primary);
-    font-size: max(16px, calc(31.5 * var(--fu)));
-    line-height: 1;
-    color: #545451;
-    white-space: nowrap;
-  }
-  .colab-field__req {
-    color: #ff2c14;
-  }
-  .colab-field--area .colab-field__label {
-    top: calc(25 * var(--fu) + 1px);
-    transform: none;
-  }
-  .colab-field:has(input:not(:placeholder-shown), textarea:not(:placeholder-shown)) .colab-field__label {
-    display: none;
-  }
-  .colab-field__error {
-    display: none;
-    margin-top: calc(10 * var(--fu));
-    font-family: var(--text-font-primary);
-    font-size: calc(20 * var(--fu));
-    line-height: 1.2;
-    color: #ff2c14;
-  }
-  .colab-field:has(:user-invalid) .colab-field__error {
-    display: block;
-  }
-  .colab-field:has(:user-invalid) :is(.avure-input, .avure-area) {
-    border-color: #ff2c14;
-  }
-  .colab-form__note {
-    width: 100%;
-    margin-top: 0;
-    font-family: var(--text-font-primary);
-    font-size: calc(20 * var(--fu));
-    line-height: 1.2;
-    text-align: center;
-    color: #545451;
-  }
-  .colab-form__bg {
-    display: none;
-  }
 {%- endstylesheet -%}
 
 {%- comment -%}
@@ -384,27 +309,6 @@
       "id": "button_label",
       "label": "Button label",
       "default": "Send request"
-    },
-    {
-      "type": "text",
-      "id": "privacy_note",
-      "label": "Note under the button",
-      "default": "We only use these details to reply about this request."
-    },
-    {
-      "type": "header",
-      "content": "Desktop background"
-    },
-    {
-      "type": "image_picker",
-      "id": "background_image",
-      "label": "Background image",
-      "info": "Shown full-bleed behind the form from 1024px wide."
-    },
-    {
-      "type": "text",
-      "id": "background_image_alt",
-      "label": "Background image alt text"
     },
     {
       "type": "header",

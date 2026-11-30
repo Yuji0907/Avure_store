@@ -1,26 +1,41 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
-    "name": "Header Group",
-    "type": "header",
-    "sections":{
-        "nav_drawer":{
-            
-            "type": "nav-drawer", 
-            "name": "Nav Drawer" 
-        },
-        "cart_drawer":{
-            
-            "type": "cart-drawer", 
-            "name": "cart Drawer" 
-        },
-        "announcement-bar":{
-            "type": "announcement-bar", 
-            "name": "Announcement bar" 
-        },
-        
-        "header":{ 
-            "type": "header", 
-            "name": "Header" 
-        }
+  "name": "Header Group",
+  "type": "header",
+  "sections": {
+    "nav_drawer": {
+      "type": "nav-drawer",
+      "name": "Nav Drawer",
+      "settings": {}
     },
-    "order": ["cart_drawer","nav_drawer","announcement-bar","header"]
+    "cart_drawer": {
+      "type": "cart-drawer",
+      "name": "cart Drawer",
+      "settings": {}
+    },
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "name": "Announcement bar",
+      "settings": {}
+    },
+    "header": {
+      "type": "header",
+      "name": "Header",
+      "settings": {}
+    }
+  },
+  "order": [
+    "cart_drawer",
+    "nav_drawer",
+    "announcement-bar",
+    "header"
+  ]
 }
