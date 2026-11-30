@@ -23,8 +23,10 @@
       "type": "faqs",
       "name": "faqs",
       "settings": {
-        "show_header": false,
-        "first_open": true
+        "show_header": true,
+        "first_open": true,
+        "eyebrow": "//FAQS",
+        "heading": "Hello again"
       }
     },
     "science": {

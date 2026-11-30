@@ -1835,6 +1835,10 @@
     font-weight: 400;
     color: #0b0b0a;
   }
+  /* the FAQ head ("//FAQS" / "HELLO AGAIN") is for desktop; the mobile design has none here */
+  body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper .faqs-header {
+    display: none;
+  }
   /* FAQs without a head here: questions start 77 below the claims; no bottom space */
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper {
     padding-top: calc(57 * var(--fu));
@@ -1943,6 +1947,10 @@
     background-color: #0b0b0a;
     color: #f9faf9;
     font-size: calc(39.4 * var(--fu));
+  }
+  /* note under the button: Acumin 20 #545451, 15 below it (the form gap is 14) */
+  body.template-page--pharmacist-form #MainContent .get-in-touch__form .colab-form__note {
+    margin-top: calc(1 * var(--fu));
   }
   /* success: full-bleed photo, title Acumin 56 (-1.44px) #F9FAF9 uppercase, text Acumin 28/31 #F4F5F4,
      BACK HOME 640x110 #F9FAF9 with #1D1D1B text */
