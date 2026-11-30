@@ -1,3 +1,16 @@
+{%- comment -%} No answers: a plain row (no +/- icon, never an empty open panel) {%- endcomment -%}
+{%- assign answer_count = 0 -%}
+{%- for item in items -%}
+  {%- assign answer_text = item | strip_html | strip -%}
+  {%- if answer_text != blank -%}{%- assign answer_count = answer_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+{%- if answer_count == 0 -%}
+  <div class="accordion accordion--plain{% if last %} last{% endif %}">
+    <div class="accordion-title">
+      <span>{{ title }}</span>
+    </div>
+  </div>
+{%- else -%}
 <details class="accordion{% if last %} last{% endif %}"{% if open %} open{% endif %}>
   <summary class="accordion-title" >
     
@@ -12,6 +25,7 @@
     {% endfor %}
   </ul>
 </details>
+{%- endif -%}
 
 
 <style>

@@ -730,27 +730,29 @@
          "Pharma Formulaire - Desktop" + success). Scoped to the two templates, so the claims / FAQ
          sections used elsewhere don't change. */
 
-  /* /pages/colab hero: image | black panel, full-bleed, ~72vw high capped at the screen below the header.
-     min-height (not height) and no overflow clip: if the text panel needs more room, the hero grows.
-     The image is absolutely positioned in its cell, so it can never set the row height. */
+  /* /pages/colab, measured from the Figma desktop frame (vw = % of the screen width; the frame scales
+     with the width). Hero 523:373 (71.3vw), taller than the screen as in Figma; image | panel 51% | 49%.
+     The image is absolutely positioned in the left cell, so it never sets the hero's height. */
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__hero {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 51% 49%;
     grid-template-rows: minmax(0, 1fr);
-    min-height: max(560px, min(calc(100svh - var(--header-height, 0px)), 72vw));
+    aspect-ratio: 523 / 373;
+    height: auto;
+    min-height: 0;
     overflow: visible;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__hero::before {
-    /* the image cell: the left half of the hero */
+    /* the image cell */
     content: '';
     grid-column: 1;
     grid-row: 1;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__hero .pharma-colab__image {
     position: absolute;
-    inset: 0 50% 0 0;
-    width: 50%;
+    inset: 0 49% 0 0;
+    width: 51%;
     height: 100%;
     max-height: none;
     object-fit: cover;
@@ -764,7 +766,7 @@
     height: auto;
     min-height: 100%;
     margin: 0;
-    padding: 48px clamp(32px, 4vw, 72px);
+    padding: 2vw;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -777,111 +779,127 @@
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__eyebrow {
     margin: 0;
     font-family: var(--text-font-accent);
-    font-size: var(--type-label);
+    font-size: 1.15vw;
     font-weight: 500;
-    letter-spacing: var(--tracking-eyebrow);
+    line-height: 1.2;
+    letter-spacing: 0;
     text-transform: uppercase;
     color: #f9faf9;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__heading {
+    width: auto;
+    /* two lines, breaking after "EXPLAIN" */
     max-width: 14em;
-    margin: 20px 0 0;
+    margin: 4.2vw 0 0;
     font-family: var(--text-font-primary);
-    font-size: clamp(32px, 3.2vw, 56px);
+    font-size: 2.4vw;
     font-weight: 400;
-    line-height: 1;
+    line-height: 0.95;
     letter-spacing: -0.04em;
     text-transform: uppercase;
     color: #f9faf9;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__description {
-    max-width: 30em;
-    margin: 16px 0 0;
+    width: auto;
+    max-width: 40vw;
+    margin: 1vw 0 0;
     font-family: var(--text-font-primary);
-    font-size: clamp(16px, 1.2vw, 20px);
+    font-size: 1.55vw;
     font-weight: 400;
     line-height: 1.1;
+    letter-spacing: 0;
     text-align: center;
     color: #f9faf9;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__content .btton-wrrapper {
-    width: min(85%, 520px);
-    margin-top: 40px;
+    width: 41.9vw;
+    margin: 4.2vw 0 0;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__cta {
     width: 100%;
-    height: clamp(56px, 5vw, 88px);
+    height: 7.3vw;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 0;
+    border-radius: 0;
     background-color: #f9faf9;
     color: #0b0b0a;
     font-family: var(--text-font-primary);
-    font-size: clamp(18px, 1.5vw, 26px);
-    font-weight: 600;
+    font-size: 2.6vw;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
     text-transform: uppercase;
   }
 
-  /* claims: 3 equal columns, centred */
+  /* claims: 4.6vw below the hero, 3 equal columns over 92vw (centres at 19.4 / 50 / 80.9vw);
+     9.6vw down to the FAQ */
   body.template-page--pharmacist-colaboration #MainContent .claims-wrapper {
     margin: 0;
-    padding: 80px 8.5vw 24px;
+    padding: 4.6vw 0 0;
   }
   body.template-page--pharmacist-colaboration #MainContent .claims-container {
-    width: 100%;
-    max-width: var(--page-max);
+    width: 92vw;
+    max-width: none;
     margin: 0 auto;
     padding: 0;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0;
     justify-items: center;
+  }
+  body.template-page--pharmacist-colaboration #MainContent .claims-container .claim-item__container {
+    gap: 1.9vw;
   }
   body.template-page--pharmacist-colaboration #MainContent .claims-wrapper .stat-number {
     font-family: var(--text-font-accent);
-    font-size: var(--type-display);
+    font-size: 1.97vw;
     font-weight: 400;
-    letter-spacing: -3px;
+    line-height: 1;
+    letter-spacing: -0.075em;
     color: #0b0b0a;
   }
   body.template-page--pharmacist-colaboration #MainContent .claims-wrapper .stat-text {
     font-family: var(--text-font-primary);
-    font-size: var(--type-subtitle);
+    font-size: 1.38vw;
     font-weight: 400;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    letter-spacing: 0;
     color: #0b0b0a;
   }
 
-  /* FAQ: head 40% | accordion 50%, page margins 8.5vw; a 1px line above each item */
+  /* FAQ: head from x 9.2vw, accordion from 49.7vw to 90.8vw; a 1px line above each item */
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper,
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper:has(.faqs-header) {
     display: grid;
-    grid-template-columns: 40fr 50fr;
-    column-gap: 10%;
+    grid-template-columns: 40.5vw 41.1vw;
+    column-gap: 0;
     align-items: start;
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 80px 8.5vw;
+    padding: 9.6vw 9.2vw 6vw;
     box-sizing: border-box;
   }
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper > .faqs-header {
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 0;
-    gap: 16px;
+    padding: 0 2vw 0 0;
+    gap: 1vw;
     text-align: left;
   }
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper .faqs-eyebrow {
     font-family: var(--text-font-accent);
-    font-size: var(--type-label);
+    font-size: 0.9vw;
     font-weight: 500;
+    letter-spacing: 0;
     color: #1d1d1b;
   }
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper .faqs-heading {
     font-family: var(--text-font-primary);
-    font-size: clamp(40px, 4.4vw, 72px);
+    font-size: 3.8vw;
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -903,30 +921,31 @@
     border-top: 1px solid #1d1d1b;
   }
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper .accordion-title {
-    padding: 22px 0;
+    padding: 1.5vw 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 2vw;
     font-family: var(--text-font-primary);
-    font-size: var(--type-subtitle);
+    font-size: 1.55vw;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
+    text-transform: capitalize;
     color: #1d1d1b;
   }
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper .accordion-icon {
     flex: 0 0 auto;
-    width: 16px;
-    height: 16px;
+    width: 1.1vw;
+    height: 1.1vw;
   }
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper .accordion ul {
-    padding: 0 0 24px;
+    padding: 0 0 1.7vw;
   }
   body.template-page--pharmacist-colaboration #MainContent .faqs-wrapper .accordion li {
     font-family: var(--text-font-primary);
-    font-size: var(--type-body);
-    line-height: 1.4;
+    font-size: 1.25vw;
+    line-height: 1.35;
     text-align: left;
     color: #41413f;
   }

@@ -29,7 +29,7 @@
       {%- endif -%}
 
       {%- if section.settings.subheading != blank -%}
-        <p class="pharma-colab__description">{{ section.settings.subheading | escape }}</p>
+        <p class="pharma-colab__description">{{ section.settings.subheading | escape | newline_to_br }}</p>
       {%- endif -%}
 
       {%- if section.settings.cta != blank -%}
