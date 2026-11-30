@@ -686,8 +686,11 @@
     width: calc(212 * var(--fu));
     margin-top: calc(42 * var(--fu));
   }
+  /* the CTA is an <a> (it used to wrap a <button>, which centres its text by itself) */
   body #MainContent .section-skin-type .skin-care-btton__wrrapper > a {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
   }
   body #MainContent .section-skin-type .skin-type-btn {

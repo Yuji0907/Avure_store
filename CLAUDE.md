@@ -13,6 +13,8 @@
 - Every button/CTA in the changed sections is fully visible and clickable at each size.
 - Never let an <img> decide a section's height in a fixed-height or 100svh layout: use
   position:absolute + object-fit:cover inside a sized box.
+- When you change a <button> into an <a> (or the reverse), check that the text is centered inside it
+  at 375, 768, 1024 and 1440: the space above and below the text must be equal (±3px).
 - Write in the commit message which sizes were checked.
 - Automated version of these checks (headless Chrome over the DevTools protocol, no extra packages;
   run it while `shopify theme dev` is serving on 127.0.0.1:9292):
