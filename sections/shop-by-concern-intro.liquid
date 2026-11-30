@@ -75,33 +75,49 @@
     line-height: {{ section.settings.link_line_height | divided_by: 100.0 }};
   }
 
-  /* ---------- Shop by concern slider (Figma "Shop by concern", 768 frame) ----------
-     --concern-u is one Figma px for this slider. Phones: --fu (100vw / 768).
-     Tablet/desktop: the card width over 230, so text and gaps keep the 768-frame proportions to the
-     card; capped at 1px (Figma size at 1:1) so the card text never outgrows the section title. */
+  /* ---------- Shop by concern slider (Figma Home Page frame) ----------
+     Cards are 24vw wide, 1.5vw apart, at every screen size. The first card lines up with the
+     section title; the track runs to the right edge of the screen, so 3 full cards and part of
+     the 4th show.
+     --concern-u is one Figma px for the card text and gaps. Phones: --fu (100vw / 768).
+     Tablet/desktop: the card width over 230 (24vw / 230), capped at 1px (Figma size at 1:1)
+     so the card text never outgrows the section title. */
   #shopify-section-{{ section.id }} {
+    overflow-x: clip;
     --concern-u: var(--fu);
-    --concern-gap: calc(3 * var(--concern-u));
+    --concern-gap: 1.5vw;
     /* Figma: image bottom -> title cap top ~12, title baseline -> description baseline 20.
        Box offsets from the font metrics (hhea): Poppins 24 at line-height 1 has its cap top 3.7 below
        the box top and the box bottom 3.6 below the baseline; Acumin 14 at 15/14 has its baseline 10.8
-       below the box top. So: 12 - 3.7 = 8.5 and 20 - 3.6 - 10.8 = 5.5. */
-    --concern-image-text: calc(8.5 * var(--concern-u));
+       below the box top. Image -> title: 8 (small, as in Figma); 20 - 3.6 - 10.8 = 5.5. */
+    --concern-image-text: calc(8 * var(--concern-u));
     --concern-title-text: calc(5.5 * var(--concern-u));
   }
   #shopify-section-{{ section.id }} .products-hero_content {
     min-width: 0;
   }
-  /* Track starts at the title and bleeds to the right edge of the screen */
+  /* Track starts at the title and bleeds to the right edge of the screen (negative right margin =
+     the space between the content and the screen edge). The same amount as padding-inline-end is the
+     trailing spacer, so the last card can scroll fully into view. */
   #shopify-section-{{ section.id }} .concern-slider_container {
     align-self: stretch;
     width: auto;
     min-width: 0;
-    margin-right: calc(50% - 50vw);
-    padding-right: calc(50vw - 50%);
+    margin-right: calc((100% - 100vw) / 2);
+    padding-inline: 0 calc((100vw - 100%) / 2);
     scroll-padding-left: 0;
-    grid-auto-columns: calc(230 * var(--concern-u));
+    scroll-snap-type: x mandatory;
+    grid-auto-columns: 24vw;
     gap: var(--concern-gap);
+  }
+  #shopify-section-{{ section.id }} .concern-card {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  #shopify-section-{{ section.id }} .concern-card .concern-card__title,
+  #shopify-section-{{ section.id }} .concern-card .concern-card__description {
+    overflow-wrap: break-word;
+    white-space: normal;
   }
   #shopify-section-{{ section.id }} .concern-card .concern-card__info {
     padding-top: var(--concern-image-text);
@@ -132,13 +148,10 @@
   }
   /* auto:freeze-end */
 
-  /* Tablet/desktop: about 3.4 cards visible (visible width = content width + right bleed = 50% + 50vw) */
+  /* Tablet/desktop: same 24vw cards; only the text/gap unit changes */
   @media (min-width: 768px) {
     #shopify-section-{{ section.id }} {
-      --concern-u: clamp(0.5px, calc((100vw + min(100vw, var(--page-max, 1360px)) - 2 * var(--page-gutter, 20px)) / 1564), 1px);
-    }
-    #shopify-section-{{ section.id }} .concern-slider_container {
-      grid-auto-columns: calc((50% + 50vw - 3 * var(--concern-gap)) / 3.4);
+      --concern-u: clamp(0.5px, calc(24vw / 230), 1px);
     }
   }
 {% endstyle %}
