@@ -1,32 +1,99 @@
-
 {% assign concerns = shop.metaobjects.concerns.values %}
 
-<ul class="concern-slider_container">
-    {% for concern in concerns %}
-            {%- render 'concern-card', concern: concern -%}
-
-    {% endfor %}
-
+<ul class="concern-slider_container" data-concern-slider>
+  {%- for concern in concerns -%}
+    {%- render 'concern-card', concern: concern -%}
+  {%- endfor -%}
 </ul>
 
 {%- stylesheet -%}
-      .concern-slider_container{
-        width:100%;
-        overflow-y: hidden;
-        overflow-x: scroll;
-        scroll-snap-type: x mandatory;
-        gap: calc(64 * var(--fu));
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 30%;
-        padding-bottom: calc(32 * var(--fu));
-
-    }
+  .concern-slider_container {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 30%;
+    gap: calc(3 * var(--fu));
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .concern-slider_container::-webkit-scrollbar {
+    display: none;
+  }
+  /* mouse drag-to-scroll (see the script below): snapping is paused while dragging */
+  .concern-slider_container.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+  .concern-slider_container.is-dragging a {
+    pointer-events: none;
+  }
 {%- endstylesheet -%}
-  
 
+{%- javascript -%}
+  /* Drag-to-scroll with a mouse; touch and trackpads keep native scrolling and snapping. */
+  (() => {
+    const init = (track) => {
+      if (track.dataset.dragReady) return;
+      track.dataset.dragReady = 'true';
+      let startX = 0;
+      let startLeft = 0;
+      let moved = false;
+      let down = false;
 
-
-
-
-
+      track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true;
+        moved = false;
+        startX = e.clientX;
+        startLeft = track.scrollLeft;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 5) {
+          moved = true;
+          track.classList.add('is-dragging');
+        }
+        if (moved) track.scrollLeft = startLeft - dx;
+      });
+      const end = () => {
+        if (!down) return;
+        down = false;
+        if (!moved) return;
+        /* re-enable snapping, then settle on the nearest card */
+        const left = track.scrollLeft;
+        track.classList.remove('is-dragging');
+        track.scrollLeft = left;
+        const card = track.firstElementChild;
+        const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : 0;
+        if (step) track.scrollTo({ left: Math.round(left / step) * step, behavior: 'smooth' });
+      };
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+      /* a drag must not open the card it started on */
+      track.addEventListener(
+        'click',
+        (e) => {
+          if (moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            moved = false;
+          }
+        },
+        true
+      );
+    };
+    const initAll = () => document.querySelectorAll('[data-concern-slider]').forEach(init);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
+    else initAll();
+    document.addEventListener('shopify:section:load', initAll);
+  })();
+{%- endjavascript -%}

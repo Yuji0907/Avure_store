@@ -75,17 +75,50 @@
     line-height: {{ section.settings.link_line_height | divided_by: 100.0 }};
   }
 
+  /* ---------- Shop by concern slider (Figma "Shop by concern", 768 frame) ----------
+     --concern-u is one Figma px for this slider. Phones: --fu (100vw / 768).
+     Tablet/desktop: the card width over 230, so text and gaps keep the 768-frame proportions to the
+     card; capped at 1px (Figma size at 1:1) so the card text never outgrows the section title. */
+  #shopify-section-{{ section.id }} {
+    --concern-u: var(--fu);
+    --concern-gap: calc(3 * var(--concern-u));
+    /* Figma: image bottom -> title cap top ~12, title baseline -> description baseline 20.
+       Box offsets from the font metrics (hhea): Poppins 24 at line-height 1 has its cap top 3.7 below
+       the box top and the box bottom 3.6 below the baseline; Acumin 14 at 15/14 has its baseline 10.8
+       below the box top. So: 12 - 3.7 = 8.5 and 20 - 3.6 - 10.8 = 5.5. */
+    --concern-image-text: calc(8.5 * var(--concern-u));
+    --concern-title-text: calc(5.5 * var(--concern-u));
+  }
+  #shopify-section-{{ section.id }} .products-hero_content {
+    min-width: 0;
+  }
+  /* Track starts at the title and bleeds to the right edge of the screen */
+  #shopify-section-{{ section.id }} .concern-slider_container {
+    align-self: stretch;
+    width: auto;
+    min-width: 0;
+    margin-right: calc(50% - 50vw);
+    padding-right: calc(50vw - 50%);
+    scroll-padding-left: 0;
+    grid-auto-columns: calc(230 * var(--concern-u));
+    gap: var(--concern-gap);
+  }
+  #shopify-section-{{ section.id }} .concern-card .concern-card__info {
+    padding-top: var(--concern-image-text);
+    gap: var(--concern-title-text);
+  }
+
   /* Card title */
-  #shopify-section-{{ section.id }} .concern-card__title {
-    font-size: calc({{ section.settings.card_title_size }} * var(--fu));
+  #shopify-section-{{ section.id }} .concern-card .concern-card__title {
+    font-size: calc({{ section.settings.card_title_size }} * var(--concern-u));
     letter-spacing: {{ section.settings.card_title_letter_spacing | divided_by: 100.0 }}em;
     line-height: {{ section.settings.card_title_line_height | divided_by: 100.0 }};
     text-align: {{ section.settings.card_title_alignment }};
   }
 
   /* Card description (symptoms) */
-  #shopify-section-{{ section.id }} .concern-card__description {
-    font-size: calc({{ section.settings.card_description_size }} * var(--fu));
+  #shopify-section-{{ section.id }} .concern-card .concern-card__description {
+    font-size: calc({{ section.settings.card_description_size }} * var(--concern-u));
     letter-spacing: {{ section.settings.card_description_letter_spacing | divided_by: 100.0 }}em;
     line-height: {{ section.settings.card_description_line_height | divided_by: 100.0 }};
     text-align: {{ section.settings.card_description_alignment }};
@@ -96,10 +129,18 @@
   @media (min-width: 768px) {
     #shopify-section-{{ section.id }} .products-hero_title { letter-spacing: 0em; line-height: 1.1; }
     #shopify-section-{{ section.id }} .products-hero_link { font-size: 11px; letter-spacing: 0em; line-height: 1.4; }
-    #shopify-section-{{ section.id }} .concern-card__title { font-size: 14px; }
-    #shopify-section-{{ section.id }} .concern-card__description { font-size: 12px; letter-spacing: 0em; line-height: 1.2; }
   }
   /* auto:freeze-end */
+
+  /* Tablet/desktop: about 3.4 cards visible (visible width = content width + right bleed = 50% + 50vw) */
+  @media (min-width: 768px) {
+    #shopify-section-{{ section.id }} {
+      --concern-u: clamp(0.5px, calc((100vw + min(100vw, var(--page-max, 1360px)) - 2 * var(--page-gutter, 20px)) / 1564), 1px);
+    }
+    #shopify-section-{{ section.id }} .concern-slider_container {
+      grid-auto-columns: calc((50% + 50vw - 3 * var(--concern-gap)) / 3.4);
+    }
+  }
 {% endstyle %}
 
 {% schema %}
@@ -248,11 +289,11 @@
       "type": "range",
       "id": "card_description_line_height",
       "label": "Line height",
-      "min": 80,
-      "max": 200,
-      "step": 5,
+      "min": 90,
+      "max": 150,
+      "step": 1,
       "unit": "%",
-      "default": 105
+      "default": 107
     },
     {
       "type": "text_alignment",

@@ -491,39 +491,12 @@
     padding-block: calc(71 * var(--fu)) calc(85 * var(--fu));
     gap: calc(24 * var(--fu));
   }
-  /* Shop by concern: 593 high; top 63, head -> cards 19; cards 230x292, 3 apart */
+  /* Shop by concern: 593 high; top 63, head -> cards 19 */
   body #MainContent .products-hero_content:has(.concern-slider_container) {
     padding-block: calc(63 * var(--fu)) calc(89 * var(--fu));
     gap: calc(19 * var(--fu));
   }
-  body #MainContent .concern-slider_container {
-    grid-auto-columns: calc(230 * var(--fu));
-    gap: calc(3 * var(--fu));
-    padding-bottom: 0;
-  }
-  body #MainContent .concern-card {
-    gap: 0;
-  }
-  body #MainContent .concern-card .concern-card__image-wrap {
-    aspect-ratio: auto;
-    height: calc(292 * var(--fu));
-    background-color: #e6e6e5;
-  }
-  body #MainContent .concern-card .concern-card__info {
-    padding-top: calc(9 * var(--fu));
-    gap: calc(4 * var(--fu));
-  }
-  body #MainContent .concern-card .concern-card__title {
-    font-family: var(--font-poppins);
-    font-weight: 600;
-    text-transform: uppercase;
-    color: #1d1d1b;
-  }
-  body #MainContent .concern-card .concern-card__description {
-    font-family: var(--text-font-primary);
-    font-weight: 400;
-    color: #545451;
-  }
+  /* concern slider, cards and text: sections/shop-by-concern-intro.liquid (scoped to that section) */
 
   /* Routines & Duos: 641 high; top 63, head -> cards 19, bottom 74; cards 345 (image 288), 6 apart */
   body #MainContent .routines-slider__content {
