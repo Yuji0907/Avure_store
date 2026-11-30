@@ -19,13 +19,8 @@
 <script src="{{ 'avure-engine.js' | asset_url }}" defer></script>
 <script src="{{ 'avure-profile-texts.js' | asset_url }}" defer></script>
 
-{%- assign script_font = section.settings.script_font | default: 'Great Vibes' | strip -%}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family={{ script_font | escape | replace: ' ', '+' }}&display=swap"
->
+{%- comment -%} Results title font (client's Maulidya Script, theme asset); preloaded on this page only {%- endcomment -%}
+<link rel="preload" as="font" type="font/woff" href="{{ 'MaulidyaScript-Regular.woff' | asset_url }}" crossorigin>
 
 <section
   class="skin-quiz"
@@ -916,8 +911,19 @@
 </script>
 
 {% style %}
+  @font-face {
+    font-family: 'Maulidya Script';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url({{ 'MaulidyaScript-Regular.woff' | asset_url }}) format('woff'),
+      url({{ 'MaulidyaScript-Regular.otf' | asset_url }}) format('opentype');
+  }
   #SkinQuiz-{{ section.id }} .skin-quiz__profile-title {
-    font-family: '{{ script_font | escape }}', cursive;
+    font-family: 'Maulidya Script', cursive;
+    /* script swashes reach past the letters: never clip them */
+    overflow: visible;
+    padding-inline: 0.25em;
   }
   #SkinQuiz-{{ section.id }} {
     --skin-quiz-plus: url("{{ 'plus-small.svg' | asset_url }}");
@@ -1644,13 +1650,6 @@
       "id": "results_title",
       "label": "Title",
       "default": "Your Skin Profile"
-    },
-    {
-      "type": "text",
-      "id": "script_font",
-      "label": "Title font (Google Fonts name)",
-      "info": "A script font from fonts.google.com, e.g. Great Vibes, Pinyon Script, Allura. Loaded only on this page.",
-      "default": "Great Vibes"
     },
     {
       "type": "text",
