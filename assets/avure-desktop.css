@@ -730,25 +730,39 @@
          "Pharma Formulaire - Desktop" + success). Scoped to the two templates, so the claims / FAQ
          sections used elsewhere don't change. */
 
-  /* /pages/colab hero: image | black panel, full-bleed, ~72vw high capped at the screen below the header */
+  /* /pages/colab hero: image | black panel, full-bleed, ~72vw high capped at the screen below the header.
+     min-height (not height) and no overflow clip: if the text panel needs more room, the hero grows.
+     The image is absolutely positioned in its cell, so it can never set the row height. */
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__hero {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    height: min(72vw, calc(100svh - var(--header-height, 0px)));
-    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: max(560px, min(calc(100svh - var(--header-height, 0px)), 72vw));
+    overflow: visible;
+  }
+  body.template-page--pharmacist-colaboration #MainContent .pharma-colab__hero::before {
+    /* the image cell: the left half of the hero */
+    content: '';
+    grid-column: 1;
+    grid-row: 1;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__hero .pharma-colab__image {
-    position: static;
-    width: 100%;
+    position: absolute;
+    inset: 0 50% 0 0;
+    width: 50%;
     height: 100%;
     max-height: none;
     object-fit: cover;
-    object-position: center;
+    object-position: center top;
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__content {
     position: static;
+    grid-column: 2;
+    grid-row: 1;
     width: 100%;
-    height: 100%;
+    height: auto;
+    min-height: 100%;
     margin: 0;
     padding: 48px clamp(32px, 4vw, 72px);
     display: flex;
@@ -773,7 +787,7 @@
     max-width: 14em;
     margin: 20px 0 0;
     font-family: var(--text-font-primary);
-    font-size: clamp(32px, 2.8vw, 48px);
+    font-size: clamp(32px, 3.2vw, 56px);
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -784,7 +798,7 @@
     max-width: 30em;
     margin: 16px 0 0;
     font-family: var(--text-font-primary);
-    font-size: var(--type-subtitle);
+    font-size: clamp(16px, 1.2vw, 20px);
     font-weight: 400;
     line-height: 1.1;
     text-align: center;
@@ -796,8 +810,7 @@
   }
   body.template-page--pharmacist-colaboration #MainContent .pharma-colab__cta {
     width: 100%;
-    height: auto;
-    aspect-ratio: 6 / 1;
+    height: clamp(56px, 5vw, 88px);
     padding: 0;
     display: flex;
     align-items: center;
@@ -936,8 +949,11 @@
     inset: 0;
     z-index: 0;
     display: block;
+    overflow: hidden;
   }
   body.template-page--pharmacist-form #MainContent .colab-form__bg img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
