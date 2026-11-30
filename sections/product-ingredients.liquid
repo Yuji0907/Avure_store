@@ -148,6 +148,40 @@ body #MainContent .is-scroll-driven .product-ingredients_track .ingredient-image
     height: 100%;
     object-fit: cover;
 }
+/* Phones / tablet while pinned: the intro shows at the top (section-head style from the mobile spec:
+   title Acumin 40 / -1.44px uppercase, text Acumin 20/22 #41413F; this heading isn't in the Figma
+   product frame), content starts at the top with the normal section padding, and the script sizes the
+   cards to the height left under the intro. */
+@media (max-width: 1023px){
+    body #MainContent .is-scroll-driven .product-ingredients_sticky{
+        justify-content: flex-start;
+    }
+    body #MainContent .is-scroll-driven .product-ingredients-main_container{
+        align-items: stretch;
+    }
+    body #MainContent .is-scroll-driven .product-ingredients__intro{
+        display: flex;
+        flex-direction: column;
+        gap: calc(8 * var(--fu));
+        padding: 0 calc(64 * var(--fu)) calc(36 * var(--fu));
+    }
+    body #MainContent .is-scroll-driven .product-ingredients__title{
+        font-family: var(--text-font-primary);
+        font-size: calc(40 * var(--fu));
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: calc(-1.44 * var(--fu));
+        text-transform: uppercase;
+        color: #1d1d1b;
+    }
+    body #MainContent .is-scroll-driven .product-ingredients__description{
+        font-family: var(--text-font-primary);
+        font-size: calc(20 * var(--fu));
+        font-weight: 400;
+        line-height: calc(22 * var(--fu));
+        color: #41413f;
+    }
+}
 @media (min-width: 1024px){
     body #MainContent .is-scroll-driven .product-ingredients-main_container{
         align-items: center;

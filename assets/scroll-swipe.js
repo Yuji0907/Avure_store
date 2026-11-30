@@ -14,6 +14,11 @@
   The script adds .is-scroll-driven to the outer box; without it (no JS, reduced motion, everything
   already fits) the section keeps its normal swipeable slider.
 
+  Scroll length: the pinned scroll is longer than the sideways travel, so it never feels like a jolt:
+  scrollLength = max(distance, cards x data-scroll-swipe-length x viewport height) (default 0.6 per card),
+  progress = scrolled / scrollLength, x = progress x distance. The cards follow the scroll 1:1 with a
+  light smoothing (half the remaining gap per frame), no pull toward a card.
+
   Card size: --swipe-card (px) = the smaller of the CSS value --swipe-card-max (set per section and
   breakpoint) and the room left in the pinned area for the card image (image height = width x ratio),
   so on a short screen the cards shrink, never the text.
@@ -42,12 +47,13 @@
     if (!sticky || !viewport || !track) return null;
     const imageSelector = outer.dataset.scrollSwipeImage || '';
     const ratio = px(outer.dataset.scrollSwipeRatio) || 1;
+    const perCard = outer.dataset.scrollSwipeLength ? px(outer.dataset.scrollSwipeLength) : 0.6;
 
     let distance = 0;
+    let scrollLength = 0;
     let x = 0;
     let target = 0;
     let frame = 0;
-    let positions = [];
 
     const reset = () => {
       outer.classList.remove('is-scroll-driven');
@@ -55,6 +61,7 @@
       outer.style.removeProperty('--swipe-card');
       track.style.transform = '';
       distance = 0;
+      scrollLength = 0;
     };
 
     const measure = () => {
@@ -79,24 +86,21 @@
       /* travel and outer height */
       distance = Math.max(0, track.scrollWidth - viewport.clientWidth);
       if (distance < 1) return reset();
-      outer.style.height = `${sticky.offsetHeight + distance}px`;
-      const start = first.offsetLeft;
-      positions = Array.from(track.children).map((c) => Math.min(c.offsetLeft - start, distance));
+      scrollLength = Math.max(distance, track.children.length * perCard * window.innerHeight);
+      outer.style.height = `${sticky.offsetHeight + scrollLength}px`;
       update(true);
     };
 
-    /* progress from the page scroll; a light ease toward the nearest card, never against the scroll */
+    /* progress from the page scroll; cards follow 1:1 with light smoothing */
     const update = (instant) => {
       if (!distance) return;
       const top = outer.getBoundingClientRect().top;
-      const progress = Math.min(1, Math.max(0, -top / distance));
-      const raw = progress * distance;
-      const nearest = positions.reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a), raw);
-      target = raw + (nearest - raw) * 0.15;
+      const progress = Math.min(1, Math.max(0, -top / scrollLength));
+      target = progress * distance;
       if (instant) x = target;
       cancelAnimationFrame(frame);
       const step = () => {
-        x += (target - x) * 0.35;
+        x += (target - x) * 0.5;
         if (Math.abs(target - x) < 0.5) x = target;
         track.style.transform = `translate3d(${-x}px, 0, 0)`;
         if (x !== target) frame = requestAnimationFrame(step);
