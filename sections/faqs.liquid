@@ -15,22 +15,42 @@
 
     <div class="accordings_container">
         {%- assign open_list = section.settings.open_items | remove: ' ' | split: ',' -%}
-        {% for item in faqs_colab %}
-                    {% if forloop.last %}
-                        {%- assign last = true -%}
-                    {% endif %}
-            {%- assign first_open = false -%}
+        {%- comment -%}
+          Section blocks win; without blocks, the metaobject type is used. open_items ("1,3") and the
+          accordion's "no empty open panel" rule work the same for both. A block's rich-text answer is
+          passed to the accordion as a one-item list.
+        {%- endcomment -%}
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- assign last = forloop.last -%}
+            {%- assign item_open = false -%}
             {%- if forloop.first and section.settings.first_open -%}
-              {%- assign first_open = true -%}
+              {%- assign item_open = true -%}
+            {%- endif -%}
+            {%- assign position = forloop.index | append: '' -%}
+            {%- if open_list contains position -%}
+              {%- assign item_open = true -%}
+            {%- endif -%}
+            {%- assign answers = block.settings.answer | split: '%%no-split%%' -%}
+            <div class="faqs-block" style="display: contents;" {{ block.shopify_attributes }}>
+              {%- render 'accordion', title: block.settings.question, items: answers, last: last, open: item_open -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for item in faqs_colab -%}
+            {%- assign last = forloop.last -%}
+            {%- assign item_open = false -%}
+            {%- if forloop.first and section.settings.first_open -%}
+              {%- assign item_open = true -%}
             {%- endif -%}
             {%- comment -%} open_items: positions that start open, e.g. "1,3" {%- endcomment -%}
             {%- assign position = forloop.index | append: '' -%}
             {%- if open_list contains position -%}
-              {%- assign first_open = true -%}
+              {%- assign item_open = true -%}
             {%- endif -%}
-            {%- render 'accordion',title:item.question.value,items:item.answers.value,last:last,open:first_open -%}
-            {% comment %} check last  {% endcomment %}
-        {% endfor %}
+            {%- render 'accordion', title: item.question.value, items: item.answers.value, last: last, open: item_open -%}
+          {%- endfor -%}
+        {%- endif -%}
     </div>
 </div>
 {%- stylesheet -%}
@@ -119,6 +139,26 @@
     {
       "name": "FAQs"
     }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 20
 }
 {% endschema %}
