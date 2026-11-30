@@ -23,3 +23,14 @@
   with innerWidth (scrollbars hidden so they match), checks that each CTA is on screen, clickable and not
   clipped, saves a screenshot per size and exits 1 on any failure. In Git Bash, keep MSYS_NO_PATHCONV=1
   or the `/pages/...` paths get rewritten to Windows paths.
+
+## Figma is the source of truth
+- Figma file: https://www.figma.com/design/Efts9oVXvsZPLKJutt6b7T/Avure---Dzignex
+- Before changing any section, open the matching frame with the Figma MCP (desktop frames for ≥1024px,
+  "Website - Mobile Version" for phones) and read the real values: sizes, spacing, fonts, weights,
+  colors, letter-spacing, line-height, radius, borders. Never estimate from screenshots.
+- After the change, compare the page on localhost with the frame at 1440 and 375: list each value
+  (Figma vs measured) in the commit message. Anything off by more than 2px or 0.1vw gets fixed before
+  committing.
+- Then run the existing checks (clipping, horizontal scroll, button text centered) on every page you
+  touched, at 375, 768, 1024, 1440 and 1888.
