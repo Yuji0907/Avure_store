@@ -22,6 +22,10 @@
   Card size: --swipe-card (px) = the smaller of the CSS value --swipe-card-max (set per section and
   breakpoint) and the room left in the pinned area for the card image (image height = width x ratio),
   so on a short screen the cards shrink, never the text.
+
+  Stability: measured in one deterministic pass on real viewport changes only (width, pinned-area
+  height, image/font load); --swipe-card and the outer height are written only when they change.
+  Set window.AvureScrollSwipeDebug = true to log every --swipe-card write.
 */
 (() => {
   if (window.AvureScrollSwipe) return;
@@ -54,6 +58,10 @@
     let x = 0;
     let target = 0;
     let frame = 0;
+    let cardPx = 0;
+    let heightPx = 0;
+    let lastWidth = 0;
+    let lastStickyHeight = 0;
 
     const reset = () => {
       outer.classList.remove('is-scroll-driven');
@@ -62,36 +70,64 @@
       track.style.transform = '';
       distance = 0;
       scrollLength = 0;
+      cardPx = 0;
+      heightPx = 0;
     };
 
+    /* write --swipe-card only for a real change (>= 2px) */
+    const setCard = (value) => {
+      const next = Math.max(120, Math.floor(value));
+      if (cardPx && Math.abs(next - cardPx) < 2) return;
+      cardPx = next;
+      outer.style.setProperty('--swipe-card', `${next}px`);
+      if (window.AvureScrollSwipeDebug) console.log('[scroll-swipe] --swipe-card', next, outer);
+    };
+
+    /* the text under the image (title, INCI, tags, description) at a given card width */
+    const textHeight = (width) => {
+      outer.style.setProperty('--swipe-card', `${Math.floor(width)}px`);
+      const first = track.firstElementChild;
+      const image = first.querySelector(imageSelector);
+      return first.getBoundingClientRect().height - image.getBoundingClientRect().height;
+    };
+
+    /* One deterministic pass from fixed inputs (pinned-area height, layout above the cards, max width).
+       No observers on the cards, so a new card size can't trigger another measure. */
     const measure = () => {
       if (reduce.matches || track.children.length < 2) return reset();
       outer.classList.add('is-scroll-driven');
+      lastWidth = window.innerWidth;
+      lastStickyHeight = sticky.clientHeight;
 
-      /* card size */
-      const first = track.firstElementChild;
-      const image = imageSelector ? first.querySelector(imageSelector) : null;
       const max = resolveLength(outer, '--swipe-card-max') || window.innerWidth * 0.6;
       let card = max;
-      if (image) {
+      if (imageSelector && track.firstElementChild.querySelector(imageSelector)) {
         const stickyStyle = getComputedStyle(sticky);
-        const stickyBox = sticky.getBoundingClientRect();
-        const viewportTop = viewport.getBoundingClientRect().top - stickyBox.top;
-        const extra = first.getBoundingClientRect().height - image.getBoundingClientRect().height;
-        const room = sticky.clientHeight - px(stickyStyle.paddingBottom) - viewportTop - extra;
-        card = Math.min(max, room / ratio);
+        const viewportTop = viewport.getBoundingClientRect().top - sticky.getBoundingClientRect().top;
+        const room = sticky.clientHeight - px(stickyStyle.paddingBottom) - viewportTop;
+        /* text height measured at the max width, then once more at the resulting width (narrower cards
+           can wrap one more line); two fixed passes, then done */
+        card = Math.min(max, (room - textHeight(max)) / ratio);
+        if (card < max) card = Math.min(card, (room - textHeight(card)) / ratio);
+        /* restore the current value before the guarded write */
+        if (cardPx) outer.style.setProperty('--swipe-card', `${cardPx}px`);
       }
-      outer.style.setProperty('--swipe-card', `${Math.max(120, Math.floor(card))}px`);
+      setCard(card);
 
-      /* travel and outer height */
+      /* travel, pinned scroll length (from the pinned area's svh height, so the iOS toolbar can't move it)
+         and the outer height, written only when it changes */
       distance = Math.max(0, track.scrollWidth - viewport.clientWidth);
       if (distance < 1) return reset();
-      scrollLength = Math.max(distance, track.children.length * perCard * window.innerHeight);
-      outer.style.height = `${sticky.offsetHeight + scrollLength}px`;
+      scrollLength = Math.max(distance, track.children.length * perCard * sticky.clientHeight);
+      const height = Math.round(sticky.offsetHeight + scrollLength);
+      if (height !== heightPx) {
+        heightPx = height;
+        outer.style.height = `${height}px`;
+      }
       update(true);
     };
 
-    /* progress from the page scroll; cards follow 1:1 with light smoothing */
+    /* progress from the page scroll; cards follow 1:1 with light smoothing (transform only, no scrolling) */
     const update = (instant) => {
       if (!distance) return;
       const top = outer.getBoundingClientRect().top;
@@ -113,13 +149,17 @@
       cancelAnimationFrame(pending);
       pending = requestAnimationFrame(measure);
     };
+    /* only a real viewport change: a new width, or a new pinned-area height (svh, so not the iOS toolbar) */
+    const onResize = () => {
+      if (window.innerWidth === lastWidth && sticky.clientHeight === lastStickyHeight) return;
+      remeasure();
+    };
     const onScroll = () => update(false);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', remeasure);
+    window.addEventListener('resize', onResize);
     window.addEventListener('load', remeasure);
     reduce.addEventListener?.('change', remeasure);
-    const ro = 'ResizeObserver' in window ? new ResizeObserver(remeasure) : null;
-    ro?.observe(viewport);
+    document.fonts?.ready.then(remeasure);
     track.querySelectorAll('img').forEach((img) => {
       if (!img.complete) img.addEventListener('load', remeasure, { once: true });
     });
@@ -127,10 +167,9 @@
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', remeasure);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('load', remeasure);
       reduce.removeEventListener?.('change', remeasure);
-      ro?.disconnect();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(pending);
       reset();

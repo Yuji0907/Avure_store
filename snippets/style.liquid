@@ -90,4 +90,10 @@
 .avure-combo-box:focus{
   outline: none;
 }
+/* Scroll-driven / pinned layouts change their own height: keep them out of scroll anchoring,
+   so the browser never shifts the page to compensate (assets/scroll-swipe.js, assets/split-scroll.js). */
+[data-scroll-swipe],
+.split-scroll {
+  overflow-anchor: none;
+}
 {%- endstylesheet -%}

@@ -21,7 +21,12 @@
     /* sticky top = header height (set by sections/header.liquid) + 24px, as in the CSS */
     const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0;
     const top = header + 24;
-    box.classList.toggle('is-pinnable', short.offsetHeight + top <= window.innerHeight);
+    /* write only on a change, with 8px of hysteresis so a panel right at the limit can't flip
+       between pinned and not pinned (toggling the class doesn't change the panel's size, so the
+       ResizeObserver below can't loop) */
+    const pinned = box.classList.contains('is-pinnable');
+    const fits = short.offsetHeight + top <= window.innerHeight + (pinned ? 8 : -8);
+    if (fits !== pinned) box.classList.toggle('is-pinnable', fits);
   };
   const checkAll = () => boxes.forEach(check);
 
