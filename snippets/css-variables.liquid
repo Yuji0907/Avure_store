@@ -245,11 +245,3 @@
     display: none;
   }
 {% endstylesheet %}
-
-{%- comment -%} theme settings need Liquid, so they go in a style block (the stylesheet block above is static) {%- endcomment -%}
-{% style %}
-  :root {
-    /* product card photo size inside its box (theme setting "Product image scale") */
-    --product-image-scale: {{ settings.product_image_scale | default: 88 }}%;
-  }
-{% endstyle %}

@@ -90,7 +90,6 @@
   .product-card_container .product-image_container,
   .routines-card-image_container {
     container-type: inline-size;
-    background-color: #e6e6e5;
   }
   body:not(#_) :is(.product-card_hedear, .routines-card_header) {
     --cart-size: clamp(36px, 17.6cqi, 56px);
@@ -115,12 +114,6 @@
   body:not(#_) .routines-card_header .shopping-cart-add_container svg path {
     fill: var(--color-primary);
   }
-  /* the photos have a white background: multiply turns it into the box grey, so the edges of the
-     smaller photo don't show */
-  .product-card_container .product-image,
-  .routines-card-image_container .routines-card-image {
-    mix-blend-mode: multiply;
-  }
   /* tap target at least 44x44 when the visible box is smaller */
   body:not(#_) :is(.product-card_hedear, .routines-card_header) .shopping-cart-add_container::after {
     content: '';
@@ -139,20 +132,16 @@
       min-width: 100%;
       aspect-ratio: 2/3;
 
-      /* the photo is shown at --product-image-scale (theme setting, default 88%) inside the same box */
       .product-image_link {
         display: block;
-        box-sizing: border-box;
         width: 100%;
         height: 100%;
-        padding: calc((100% - var(--product-image-scale, 88%)) / 2);
       }
 
       .product-image {
-        display: block;
         width: 100%;
         height: 100%;
-        object-fit: contain;
+        object-fit: cover;
       }
 
       .product-card_hedear {
