@@ -1,7 +1,9 @@
 
 
 
-{% assign ingredients = product.metafields.custom.ingredients.value %}
+{%- assign ingredients = product.metafields.custom.ingredients.value -%}
+{%- assign ingredient_count = 0 -%}
+{%- for c in ingredients -%}{%- assign ingredient_count = ingredient_count | plus: 1 -%}{%- endfor -%}
 
 {%- comment -%}
   Scroll-driven swipe (assets/scroll-swipe.js): while the section passes, it pins and the page scroll
@@ -9,6 +11,8 @@
   with reduced motion, or when all cards fit, the cards stay a normal swipeable slider.
   Image ratio 631 / 506 (Figma ingredient card).
 {%- endcomment -%}
+{%- comment -%} No ingredients: render nothing (no title, no wrapper, so no scroll-swipe either) {%- endcomment -%}
+{%- if ingredient_count > 0 -%}
 <div
     class="product-ingredients_wrapper"
     data-scroll-swipe
@@ -35,6 +39,7 @@
         </div>
     </div>
 </div>
+{%- endif -%}
 
 
 {%- stylesheet -%}
