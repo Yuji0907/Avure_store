@@ -82,6 +82,51 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
+
+  /* Quick add button, sized from the card (Figma All_products: card 341, button 60x60 r14.3, 20 from the
+     top and right): 17.6% of the card width (36-56px), offset 5.9% (min 10px), radius 24%, icon 55%.
+     The image box is a size container, so this follows the card on 1-4 column layouts.
+     Shared by the product card and the routines-page card (snippets/routines-card.liquid). */
+  .product-card_container .product-image_container,
+  .routines-card-image_container {
+    container-type: inline-size;
+    background-color: #e6e6e5;
+  }
+  body:not(#_) :is(.product-card_hedear, .routines-card_header) {
+    --cart-size: clamp(36px, 17.6cqi, 56px);
+    --cart-offset: max(10px, 5.9cqi);
+    padding-top: var(--cart-offset);
+    padding-right: var(--cart-offset);
+  }
+  body:not(#_) :is(.product-card_hedear, .routines-card_header) .shopping-cart-add_container {
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--cart-size);
+    height: var(--cart-size);
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 24%;
+  }
+  body:not(#_) :is(.product-card_hedear, .routines-card_header) .shopping-cart-add_container svg {
+    width: calc(var(--cart-size) * 0.55);
+    height: calc(var(--cart-size) * 0.55);
+  }
+  body:not(#_) .routines-card_header .shopping-cart-add_container svg path {
+    fill: var(--color-primary);
+  }
+  /* the photos have a white background: multiply turns it into the box grey, so the edges of the
+     smaller photo don't show */
+  .product-card_container .product-image,
+  .routines-card-image_container .routines-card-image {
+    mix-blend-mode: multiply;
+  }
+  /* tap target at least 44x44 when the visible box is smaller */
+  body:not(#_) :is(.product-card_hedear, .routines-card_header) .shopping-cart-add_container::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((var(--cart-size) - 44px) / 2));
+  }
   .product-card_container {
     scroll-snap-align: start;
     display: flex;
@@ -94,16 +139,20 @@
       min-width: 100%;
       aspect-ratio: 2/3;
 
+      /* the photo is shown at --product-image-scale (theme setting, default 88%) inside the same box */
       .product-image_link {
         display: block;
+        box-sizing: border-box;
         width: 100%;
         height: 100%;
+        padding: calc((100% - var(--product-image-scale, 88%)) / 2);
       }
 
       .product-image {
+        display: block;
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
       }
 
       .product-card_hedear {
@@ -137,8 +186,6 @@
           border: 0;
           cursor: pointer;
           background-color: var(--surface-icon);
-          padding: calc(25.6 * var(--fu));
-          border-radius: calc(25.6 * var(--fu));
 
           &:disabled {
             opacity: 0.5;

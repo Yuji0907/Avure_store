@@ -27,5 +27,21 @@
       "info": "Shown when a page without its own image is shared on social media or messaging apps. 1200 × 628px works best."
     }
   ]
+},
+{
+  "name": "Product cards",
+  "settings": [
+    {
+      "type": "range",
+      "id": "product_image_scale",
+      "label": "Product image scale",
+      "info": "Size of the product photo inside its card. The card itself keeps its size.",
+      "min": 80,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 88
+    }
+  ]
 }
 ]

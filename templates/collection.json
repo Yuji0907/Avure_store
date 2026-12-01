@@ -24,8 +24,33 @@
 		},
 		"testimonials": {
 			"type": "testimonials",
+			"blocks": {
+				"video_cL7qA2": {
+					"type": "video",
+					"settings": {
+						"video": "shopify://files/videos/IMG_1589.MOV.mp4"
+					}
+				},
+				"video_cR4nX8": {
+					"type": "video",
+					"settings": {
+						"video": "shopify://files/videos/1006.MOV.mp4"
+					}
+				},
+				"video_cT9wK5": {
+					"type": "video",
+					"settings": {
+						"video": "shopify://files/videos/IMG_0468.MOV.mp4"
+					}
+				}
+			},
+			"block_order": [
+				"video_cL7qA2",
+				"video_cR4nX8",
+				"video_cT9wK5"
+			],
 			"settings": {
-				
+
 			}
 		}
 		,

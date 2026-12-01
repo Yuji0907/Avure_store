@@ -69,8 +69,6 @@
         .shopping-cart-add_container {
           margin-left: auto;
           background-color: var(--surface-icon);
-          padding: calc(19.2 * var(--fu));
-          border-radius: calc(25.6 * var(--fu));
         }
       }
 
@@ -78,6 +76,8 @@
         width: 100%;
         height: auto;
         object-fit: contain;
+        /* photo at --product-image-scale (theme setting) inside the same box */
+        scale: var(--product-image-scale, 88%);
       }
     }
 
