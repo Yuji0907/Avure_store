@@ -146,7 +146,6 @@ function avureQuantityFor(btn) {
         }),
       });
       if (!res.ok) throw new Error((await res.json()).description);
-      console.log("3", btn.dataset.variantId);
 
       const cart = await getCart();
       document.dispatchEvent(new CustomEvent("cart:updated", { detail: cart }));
@@ -175,15 +174,34 @@ function avureQuantityFor(btn) {
     if (e.persisted) getCart().then(syncCartState);
   });
 
+  /* open the drawer on arrival when asked: /?cart=open (the /cart redirect, the checkout back arrow)
+     or a flag set before history.back() */
+  function openIfRequested() {
+    const url = new URL(window.location.href);
+    let flag = false;
+    try {
+      flag = sessionStorage.getItem("avure:open-cart") === "1";
+      sessionStorage.removeItem("avure:open-cart");
+    } catch (e) {}
+    if (url.searchParams.get("cart") === "open") {
+      url.searchParams.delete("cart");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      flag = true;
+    }
+    if (flag) openCartDrawer();
+  }
+  openIfRequested();
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) openIfRequested();
+  });
+
   window.openCartDrawer = openCartDrawer;
   window.closeCartDrawer = closeCartDrawer;
 })();
 document.addEventListener("click", async (e) => {
   // buy now (direct purchase)
   const buyBtn = e.target.closest("[data-buy]");
-  console.log(buyBtn);
   if (buyBtn && !buyBtn.disabled) {
-    console.log("buyyy");
     // use the product wrapper's variant id if there is one, otherwise the button's own
     const root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || "/";
     const product = buyBtn.closest("[data-product]");
@@ -206,7 +224,7 @@ document.addEventListener("click", async (e) => {
       if (!res.ok) throw new Error((await res.json()).description);
 
       // go straight to the purchase step (no drawer, no cart:updated)
-      window.location.href = `${root}pages/checkout-info`; // or `${root}checkout`
+      window.location.href = `${root}pages/checkout`;
     } catch (err) {
       console.error(err);
       alert(err.message);

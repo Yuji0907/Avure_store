@@ -170,8 +170,6 @@
         }
       }); {% endcomment %}
 
-    console.log("==============")
-    console.log(panel)
 
     panel.querySelectorAll('[data-sub-target]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
@@ -190,7 +188,6 @@
         closeMenu.style.display="none"
         btn.setAttribute('aria-expanded', 'true');
             close.addEventListener('click', function () {
-          console.log(btn)
           closeAllSubs();
         });
         });
@@ -200,7 +197,6 @@
       panel.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && panel.querySelector('.sub-links-open')) {
           e.stopPropagation();
-          console.log("btn==========")
           closeAllSubs();
         }
       });

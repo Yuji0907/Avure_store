@@ -1,0 +1,17 @@
+{%- comment -%}
+  The theme has no cart page: the bag is the drawer. /cart (also linked from Shopify's checkout) sends the
+  visitor to the home page with the drawer open (assets/cart.js reads ?cart=open).
+{%- endcomment -%}
+<script>
+  window.location.replace({{ routes.root_url | json }} + '?cart=open');
+</script>
+<noscript>
+  <p class="cart-redirect"><a href="{{ routes.root_url }}">Continue shopping</a></p>
+</noscript>
+
+{% schema %}
+{
+  "name": "Cart redirect",
+  "settings": []
+}
+{% endschema %}

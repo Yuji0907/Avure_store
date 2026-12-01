@@ -2,7 +2,7 @@
 
 <section class="checkout-info" id="CheckoutInfo-{{ section.id }}">
   <header class="checkout-info__header">
-    <a href="{{ routes.cart_url }}" aria-label="Back to bag">
+    <a href="{{ routes.root_url }}?cart=open" aria-label="Back to bag" data-checkout-back>
       <svg width="24" height="20" viewBox="0 0 24 20" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M21.6667 8.33464H5L10.4833 2.85132C10.6395 2.69638 10.7635 2.51204 10.8482 2.30895C10.9328 2.10585 10.9763 1.888 10.9763 1.66799C10.9763 1.44797 10.9328 1.23012 10.8482 1.02702C10.7635 0.823926 10.6395 0.639592 10.4833 0.484654C10.1711 0.174236 9.74864 0 9.30833 0C8.86802 0 8.4456 0.174236 8.13333 0.484654L0.983334 7.65131C0.357354 8.27356 0.00372132 9.11868 0 10.0013V10.0013C0.00811098 10.8781 0.361407 11.7165 0.983334 12.3346L8.13333 19.5013C8.28873 19.6556 8.473 19.7778 8.67562 19.8609C8.87823 19.944 9.09523 19.9863 9.31423 19.9856C9.53322 19.9848 9.74991 19.9409 9.95194 19.8564C10.154 19.7718 10.3374 19.6484 10.4917 19.493C10.646 19.3376 10.7682 19.1533 10.8512 18.9507C10.9343 18.7481 10.9767 18.5311 10.9759 18.3121C10.9752 18.0931 10.9313 17.8764 10.8467 17.6744C10.7622 17.4723 10.6387 17.2889 10.4833 17.1346L5 11.668H21.6667C22.1087 11.668 22.5326 11.4924 22.8452 11.1798C23.1577 10.8673 23.3333 10.4433 23.3333 10.0013C23.3333 9.55928 23.1577 9.13536 22.8452 8.8228C22.5326 8.51024 22.1087 8.33464 21.6667 8.33464Z" fill="#003865"/>
       </svg>
@@ -222,8 +222,19 @@
     if (!form || form.dataset.ready) return;
     form.dataset.ready = 'true';
 
+    // back arrow: return to the previous page of this shop with the bag (drawer) open; without one,
+    // the link goes to the home page with the drawer open (?cart=open, see assets/cart.js)
+    const back = document.querySelector('#CheckoutInfo-{{ section.id }} [data-checkout-back]');
+    back?.addEventListener('click', (e) => {
+      let sameOrigin = false;
+      try { sameOrigin = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) {}
+      if (!sameOrigin || history.length < 2) return;
+      e.preventDefault();
+      try { sessionStorage.setItem('avure:open-cart', '1'); } catch (err) {}
+      history.back();
+    });
+
     const wilaya = form.elements.wilaya;
-    console.log('wilaya element:', wilaya);
     const commune = form.elements.commune;
     const list = form.querySelector('datalist');
     let locations = {};
@@ -253,7 +264,6 @@
       });
 
     wilaya.addEventListener('change', () => {
-      console.log('wilaya changed', wilaya.value);
       commune.value = '';
       loadCommunes();
     });
@@ -301,17 +311,25 @@
         });
         if (!res.ok) throw new Error('save failed');
 
-        // ---- hand-off: replace this block if you use a COD app (see notes) ----
+        // Shopify's checkout ignores checkout[...] on /checkout, but reads them on a cart permalink
+        // (/cart/<variant>:<qty>,...). The permalink makes a new cart from the lines, so the note and the
+        // attributes saved above are sent with it too.
+        const cartRes = await fetch(`${window.Shopify.routes.root}cart.js`, { cache: 'no-store' });
+        const cart = await cartRes.json();
+        if (!cart.items || !cart.items.length) throw new Error('empty cart');
+        const lines = cart.items.map((item) => `${item.variant_id}:${item.quantity}`).join(',');
         const p = new URLSearchParams();
         if (d.email) p.set('checkout[email]', d.email);
         p.set('checkout[shipping_address][first_name]', first);
         p.set('checkout[shipping_address][last_name]', last);
         p.set('checkout[shipping_address][address1]', d.address1);
-        p.set('checkout[shipping_address][address2]', d.wilaya);
         p.set('checkout[shipping_address][city]', d.commune);
+        p.set('checkout[shipping_address][province]', d.wilaya);
+        p.set('checkout[shipping_address][country]', 'DZ');
         p.set('checkout[shipping_address][phone]', d.phone);
-        p.set('checkout[shipping_address][country]', 'Algeria');
-        window.location.href = `${window.Shopify.routes.root}checkout?${p}`;
+        if (note) p.set('note', note);
+        Object.entries(attributes).forEach(([k, v]) => p.set(`attributes[${k}]`, v));
+        window.location.href = `${window.Shopify.routes.root}cart/${lines}?${p}`;
       } catch (err) {
         console.error(err);
         submit.disabled = false;

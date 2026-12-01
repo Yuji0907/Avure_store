@@ -21,7 +21,51 @@
         "eyebrow": "//FAQS",
         "heading": "Hello again",
         "first_open": true
-      }
+      },
+      "blocks": {
+        "question_concern_1": {
+          "type": "question",
+          "settings": {
+            "question": "Will An Oil Cleanser Make My Skin Oilier?",
+            "answer": "<p>[ANSWER FROM CLIENT]</p>"
+          }
+        },
+        "question_concern_2": {
+          "type": "question",
+          "settings": {
+            "question": "How Long Until I Notice A Difference?",
+            "answer": "<p>Skin changes gradually. [ANSWER FROM CLIENT]</p>"
+          }
+        },
+        "question_concern_3": {
+          "type": "question",
+          "settings": {
+            "question": "Can I Use The Glycolic And Salicylic Tonics Together?",
+            "answer": "<p>[ANSWER FROM CLIENT]</p>"
+          }
+        },
+        "question_concern_4": {
+          "type": "question",
+          "settings": {
+            "question": "Is This Suitable For Sensitive Skin?",
+            "answer": "<p>[ANSWER FROM CLIENT]</p>"
+          }
+        },
+        "question_concern_5": {
+          "type": "question",
+          "settings": {
+            "question": "Do I Really Need Sun Protection?",
+            "answer": "<p>[ANSWER FROM CLIENT]</p>"
+          }
+        }
+      },
+      "block_order": [
+        "question_concern_1",
+        "question_concern_2",
+        "question_concern_3",
+        "question_concern_4",
+        "question_concern_5"
+      ]
     },
     "skincare_steps": {
       "type": "skincare-steps",

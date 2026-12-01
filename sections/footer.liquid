@@ -1,4 +1,15 @@
 {% render 'section-typography', section_id: section.id, section_settings: section.settings %}
+{%- comment -%}
+  Link targets: the url settings win; without one, the page that exists on the store. The Terms and Privacy
+  links come from the store's policies (Settings > Policies); a policy that is not set up yet shows as text
+  instead of a link that would be a 404.
+{%- endcomment -%}
+{%- assign top_sellers_url = section.settings.top_sellers_url | default: routes.all_products_collection_url -%}
+{%- assign routines_url = section.settings.routines_url | default: '/pages/routines-duos' -%}
+{%- assign faq_url = section.settings.faq_url | default: '/pages/colab#faqs' -%}
+{%- assign contact_url = section.settings.contact_url | default: '/pages/about#contact' -%}
+{%- assign terms_url = section.settings.terms_url | default: shop.terms_of_service.url -%}
+{%- assign privacy_url = section.settings.privacy_url | default: shop.privacy_policy.url -%}
 <section class="section-footer">
   <div class="footer-container">
     <div class="footer-logo_container">
@@ -24,16 +35,21 @@
         <h3 class="footer-products_heading">Product</h3>
         <ul class="footer-products_list">
           <a href="{{ routes.all_products_collection_url }}">All Products</a>
-          <a href="/collections/top-sellers">Top Sellers</a>
-          <a href="/pages/our-routine">Our Routines</a>
+          <a href="{{ top_sellers_url }}">Top Sellers</a>
+          <a href="{{ routines_url }}">Our Routines</a>
         </ul>
       </div>
 
       <div class="footer-help_links">
         <h3 class="footer-help_heading">Help Center</h3>
         <ul class="footer-help_list">
-          <span>FAQ</span>
-          <span>Terms and Conditions</span>
+          <a href="{{ faq_url }}">FAQs</a>
+          {%- if terms_url != blank %}
+            <a href="{{ terms_url }}">Terms And Conditions</a>
+          {%- else %}
+            <span>Terms And Conditions</span>
+          {%- endif %}
+          <a href="{{ contact_url }}">Contact</a>
         </ul>
       </div>
     </div>
@@ -46,16 +62,54 @@
           announcements.
         </p>
       </div>
-      <form class="footer-contact_form">
-        <input type="email" placeholder="Ex. avure@gmail.com" class="footer-contact_input">
-        <input type="tel" placeholder="Ex. 0540 36 81 51" class="footer-contact_input">
+      {%- form 'customer', id: 'FooterNewsletter', class: 'footer-contact_form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <input
+          type="email"
+          name="contact[email]"
+          placeholder="Ex. avure@gmail.com"
+          aria-label="Email"
+          autocomplete="email"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+          class="footer-contact_input"
+          {% if form.errors contains 'email' %}
+            aria-invalid="true" aria-describedby="FooterNewsletter-message"
+          {% endif %}
+        >
+        <input
+          type="tel"
+          name="contact[note][phone]"
+          placeholder="Ex. 0540 36 81 51"
+          aria-label="Phone number"
+          autocomplete="tel"
+          inputmode="tel"
+          class="footer-contact_input"
+        >
         <button type="submit" class="footer-contact_button">Subscribe</button>
-      </form>
+        {%- if form.posted_successfully? -%}
+          <p class="footer-contact_message" id="FooterNewsletter-message" role="status">
+            Thanks for subscribing! You will hear from us soon.
+          </p>
+        {%- elsif form.errors -%}
+          <p class="footer-contact_message footer-contact_message--error" id="FooterNewsletter-message" role="alert">
+            {%- for field in form.errors -%}
+              {%- if field == 'form' -%}
+                {{ form.errors.messages[field] }}
+              {%- else -%}
+                {{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}
+              {%- endif -%}
+              {%- unless forloop.last %} {% endunless -%}
+            {%- endfor -%}
+          </p>
+        {%- endif -%}
+      {%- endform -%}
 
       <p class="footer-contact_terms">
         By clicking subscribe, you are accepting our
-        <a>Terms and Conditions</a>
-        and <a>Privacy Policy.</a>
+        {% if terms_url != blank %}<a href="{{ terms_url }}">Terms and Conditions</a>{% else %}Terms and Conditions{% endif %}
+        and {% if privacy_url != blank %}<a href="{{ privacy_url }}">Privacy Policy</a>{% else %}Privacy Policy{% endif %}.
         You can unsubscribe at anytime.
       </p>
     </div>
@@ -221,6 +275,14 @@
       padding-inline: calc(64 * var(--fu));
       text-transform: uppercase;
     }
+    .footer-contact_message {
+      margin: 0;
+      font-size: var(--text-h4);
+      text-align: center;
+    }
+    .footer-contact_message--error {
+      color: #ff8a80;
+    }
     .footer-contact_terms {
       font-size: var(--text-h4);
       text-align: center;
@@ -360,7 +422,24 @@
       "label": "Facebook link",
       "default": "https://www.facebook.com/avure_skincare"
     },
-    { "type": "text", "id": "email", "label": "Contact email", "default": "contact@avure-skincare.com" }
+    { "type": "text", "id": "email", "label": "Contact email", "default": "contact@avure-skincare.com" },
+    { "type": "header", "content": "Links" },
+    { "type": "url", "id": "top_sellers_url", "label": "Top Sellers link", "default": "/collections/all" },
+    { "type": "url", "id": "routines_url", "label": "Our Routines link", "info": "Empty: /pages/routines-duos" },
+    { "type": "url", "id": "faq_url", "label": "FAQs link", "info": "Empty: /pages/colab#faqs" },
+    { "type": "url", "id": "contact_url", "label": "Contact link", "info": "Empty: /pages/about#contact" },
+    {
+      "type": "url",
+      "id": "terms_url",
+      "label": "Terms and Conditions link",
+      "info": "Empty: the store's Terms of service policy (Settings > Policies)"
+    },
+    {
+      "type": "url",
+      "id": "privacy_url",
+      "label": "Privacy Policy link",
+      "info": "Empty: the store's Privacy policy (Settings > Policies)"
+    }
   ],
   "presets": [{ "name": "footer" }]
 }

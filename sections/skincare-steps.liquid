@@ -46,7 +46,6 @@
   var product_list = document.querySelectorAll('.all-collections__products');
   headings = document.querySelectorAll('.skincare-steps__wrapper .step-selector h2[role="button"]');
   var cat = headings[0].dataset.category;
-  console.log(cat);
   const hide_all = () => {
     product_list.forEach((item, index) => {
       item.hidden = index !== 0;
@@ -69,7 +68,6 @@
       selector.querySelectorAll('h2[role="button"]').forEach((item) => {
         const isSelected = item === heading;
         cat = heading.dataset.category;
-        console.log(heading.innerHTML);
         filter_products();
         item.classList.toggle('selected', isSelected);
         item.setAttribute('aria-pressed', isSelected);

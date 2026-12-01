@@ -1,7 +1,7 @@
 {%- assign faq_type = section.settings.metaobject_type | default: 'colab_questions' -%}
 {% assign faqs_colab = shop.metaobjects[faq_type].values %}
 
-<div class="faqs-wrapper">
+<div class="faqs-wrapper" id="faqs">
     {%- if section.settings.show_header and section.settings.eyebrow != blank or section.settings.show_header and section.settings.heading != blank -%}
       <div class="faqs-header">
         {%- if section.settings.eyebrow != blank -%}

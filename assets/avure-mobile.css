@@ -322,7 +322,8 @@
   body:not(#_) .footer-links_container .footer-products_list a,
   body:not(#_) .footer-links_container .footer-help_list a,
   body:not(#_) .footer-links_container .footer-products_list li,
-  body:not(#_) .footer-links_container .footer-help_list li {
+  body:not(#_) .footer-links_container .footer-help_list li,
+  body:not(#_) .footer-links_container .footer-help_list span {
     font-family: var(--text-font-primary);
     font-size: calc(23.6 * var(--fu));
     font-weight: 400;

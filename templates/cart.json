@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "cart_redirect": {
+      "type": "cart-redirect",
+      "settings": {}
+    }
+  },
+  "order": ["cart_redirect"]
+}
