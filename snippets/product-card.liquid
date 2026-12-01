@@ -91,6 +91,13 @@
   .routines-card-image_container {
     container-type: inline-size;
   }
+  /* container-type: inline-size means the image box no longer gives the card its width, so the card
+     takes the full width of its grid column / slider slot (otherwise it shrinks to its text) */
+  .product-card_container {
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
   body:not(#_) :is(.product-card_hedear, .routines-card_header) {
     --cart-size: clamp(36px, 17.6cqi, 56px);
     --cart-offset: max(10px, 5.9cqi);
@@ -129,7 +136,7 @@
 
     .product-image_container {
       position: relative;
-      min-width: 100%;
+      width: 100%;
       aspect-ratio: 2/3;
 
       .product-image_link {

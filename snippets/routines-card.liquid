@@ -35,6 +35,16 @@
   .routines-card-image_container {
     position: relative;
   }
+  /* the image box is a size container (snippets/product-card.liquid), so the card and the box take
+     their width from the grid column, not from their content */
+  .routines-card_container {
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+  .routines-card_container .routines-card-image_container {
+    width: 100%;
+  }
   .routines-card_header .shopping-cart-add_container.is-sold-out {
     opacity: 0.4;
   }

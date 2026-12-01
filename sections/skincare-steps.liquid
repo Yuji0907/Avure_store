@@ -22,7 +22,7 @@
       {% endfor %}
     </div>
 
-    <div>
+    <div class="skincare-steps__lists">
       {% for collection in collections %}
         {% unless collection.handle == 'routines-duos' %}
           {% if collection.products.size > 0 %}
@@ -97,6 +97,13 @@
     .all-collections__products[hidden] {
       display: none;
     }
+  }
+  /* the tab lists take the full width of the container (it centres its children, so without this the
+     lists shrink to their cards' content and differ from tab to tab) */
+  .skincare-steps__lists {
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
   }
   .skincare-steps__container {
     width: 90%;

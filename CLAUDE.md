@@ -23,6 +23,19 @@
   with innerWidth (scrollbars hidden so they match), checks that each CTA is on screen, clickable and not
   clipped, saves a screenshot per size and exits 1 on any failure. In Git Bash, keep MSYS_NO_PATHCONV=1
   or the `/pages/...` paths get rewritten to Windows paths.
+- Every card in a grid/slider has the same width as its grid column (±1px) and the first card starts at the
+  grid's left edge. Check every tab of tabbed sections (Five skincare steps: Cleanse, Exfoliate, Hydrate,
+  Protect, Treat), every listing page and every product slider, at 375, 768, 1024, 1440, 1888.
+  Pages: / (best sellers, five skincare steps with each tab clicked, routines slider), /collections/all,
+  /pages/concerns/dry-skin, /pages/routines-duos, a product page (best sellers).
+  Automated: `node tools/card-width-check.mjs 1440 900` (one run per size). Per card list it checks card
+  width = column width, first card at the grid's left edge, image box = card width, that the grid keeps its
+  width when the cards are emptied (its width comes from the parent, not the cards), and that every tab
+  shows the same card width. Exits 1 on any failure, also when a page shows no cards (e.g. a 401/502 from
+  the dev server).
+- When adding container-type, check that the element still gets its width from its parent
+  (`container-type: inline-size` stops an element's content from giving it a width: a card whose image box
+  is a container shrinks to its text unless the card and the box have width: 100%).
 
 ## Figma is the source of truth
 - Figma file: https://www.figma.com/design/Efts9oVXvsZPLKJutt6b7T/Avure---Dzignex
