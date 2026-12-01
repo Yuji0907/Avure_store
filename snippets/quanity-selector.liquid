@@ -22,6 +22,9 @@
     inputmode="numeric"
     data-quantity-input
     aria-label="Quantity"
+    {% unless qty_variant.available %}
+      disabled
+    {% endunless %}
 >
 {%- render 'icon-button', icon:"plus" -%}
 
@@ -56,6 +59,9 @@
     background-color: red;
     margin: 0;
 }
+.quantity-selector_container input:disabled {
+    opacity: 0.35;
+}
 .quantity-selector_container .icon-button:disabled {
     opacity: 0.35;
     cursor: default;
@@ -73,6 +79,14 @@
     const sync = (box) => {
       const input = box.querySelector('[data-quantity-input]');
       if (!input) return;
+      const minusBtn = box.querySelector('[data-action="minus"]');
+      const plusBtn = box.querySelector('[data-action="plus"]');
+      /* sold-out variant: the whole stepper is off */
+      if (input.disabled) {
+        if (minusBtn) minusBtn.disabled = true;
+        if (plusBtn) plusBtn.disabled = true;
+        return;
+      }
       const max = limit(input);
       let value = parseInt(input.value, 10);
       if (!Number.isFinite(value) || value < 1) value = 1;

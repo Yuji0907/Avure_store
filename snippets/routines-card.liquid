@@ -5,12 +5,15 @@
       <div class="routines-card_badge">
         {%- render 'product-badge', product: product -%}
       </div>
-      <div class="shopping-cart-add_container">
+      <div class="shopping-cart-add_container{% unless product.available %} is-sold-out{% endunless %}">
         {% render 'shopping-cart-add' %}
       </div>
     </div>
 
     {{ product.featured_image | image_url: width: 500 | image_tag: class: 'routines-card-image', alt: product.title }}
+    {%- unless product.available -%}
+      <span class="avure-soldout">Sold out</span>
+    {%- endunless -%}
   </a>
 
   <div class="routines-card-info">
@@ -29,6 +32,12 @@
 </li>
 
 {%- stylesheet -%}
+  .routines-card-image_container {
+    position: relative;
+  }
+  .routines-card_header .shopping-cart-add_container.is-sold-out {
+    opacity: 0.4;
+  }
   .routines-card_container {
     scroll-snap-align: start;
     display: flex;

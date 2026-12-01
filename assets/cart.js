@@ -37,11 +37,21 @@ function avureQuantityFor(btn) {
   }
 
   /* ---------- cart helpers ---------- */
+  /* /cart.js can come back empty (seen with the local dev server): retry once, then give up quietly
+     (null) instead of throwing, and leave the current cart state as it is */
   async function getCart() {
-    return (await fetch(`${root}cart.js`, { cache: "no-store" })).json();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(`${root}cart.js`, { cache: "no-store" });
+        const text = await res.text();
+        if (res.ok && text) return JSON.parse(text);
+      } catch (e) {}
+    }
+    return null;
   }
 
   function syncCartState(cart) {
+    if (!cart || !Array.isArray(cart.items)) return;
     const ids = new Set(cart.items.map((item) => item.variant_id));
 
     document.querySelectorAll("[data-add-to-cart]").forEach((btn) => {

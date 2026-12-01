@@ -10,7 +10,7 @@
         data-available="{{ item.available }}"
         data-id="{{ item.id }}"
         data-max="{% if item.inventory_management == 'shopify' and item.inventory_policy == 'deny' %}{{ item.inventory_quantity | at_least: 1 }}{% endif %}"
-        {% if forloop.first %}
+        {% if item.id == product.selected_or_first_available_variant.id %}
           checked
         {% endif %}
       >
@@ -75,9 +75,19 @@
     panel.querySelectorAll('[data-add-to-cart], [data-buy], [data-product]').forEach((el) => {
       el.dataset.variantId = radio.dataset.id;
     });
+    /* sold-out size: Add to cart reads "Sold out" and is disabled, Buy now and the quantity too;
+       an available size re-enables them (quantity max = its stock) */
+    const available = radio.dataset.available === 'true';
+    const add = panel.querySelector('[data-add-to-cart]');
+    if (add) {
+      add.disabled = !available;
+      add.textContent = available ? add.dataset.label || 'add to cart' : add.dataset.soldOutLabel || 'Sold out';
+    }
+    panel.querySelectorAll('[data-buy]').forEach((btn) => (btn.disabled = !available));
     const qty = panel.querySelector('[data-quantity-input]');
     if (qty) {
       qty.max = radio.dataset.max || '';
+      qty.disabled = !available;
       if (window.AvureQuantity) window.AvureQuantity.sync(qty.closest('[data-quantity]'));
     }
 

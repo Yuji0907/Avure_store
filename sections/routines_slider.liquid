@@ -17,6 +17,9 @@
         <a class="routin-product__card" href="{{ product.url }}">
           <div class="product-image__container">
             {{ product.featured_image | image_url: width: 500 | image_tag: class: 'product-image' }}
+            {%- unless product.available -%}
+              <span class="avure-soldout">Sold out</span>
+            {%- endunless -%}
           </div>
 
           {%- assign rating = product.metafields.custom.rating.value.rating | times: 1 -%}
@@ -43,6 +46,9 @@
 
 {% stylesheet %}
   /* the whole card is the link to the product */
+  a.routin-product__card .product-image__container {
+    position: relative;
+  }
   a.routin-product__card {
     display: block;
     color: inherit;

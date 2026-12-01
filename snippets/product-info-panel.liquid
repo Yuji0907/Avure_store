@@ -36,20 +36,32 @@
     </div>
 
     <div class="cta">
+      {%- comment -%}
+        Sold-out variant: Add to cart shows "Sold out" and is disabled, Buy now and the quantity are
+        disabled (snippets/selector.liquid switches this when the size changes). Same box sizes, no jump.
+      {%- endcomment -%}
       <button
         data-variant-id="{{ product.selected_or_first_available_variant.id }}"
         data-add-to-cart
+        data-label="{{ 'add to cart' | escape }}"
+        data-sold-out-label="Sold out"
         id="add-cart__product"
         type="button"
         class="custom-button custom-button--filled"
+        {% unless variant.available %}
+          disabled
+        {% endunless %}
       >
-        {{ 'add to cart' | escape }}
+        {%- if variant.available -%}{{ 'add to cart' | escape }}{%- else -%}Sold out{%- endif -%}
       </button>
       <button
         data-variant-id="{{ product.selected_or_first_available_variant.id }}"
         data-buy
         type="button"
         class="custom-button custom-button--outline"
+        {% unless variant.available %}
+          disabled
+        {% endunless %}
       >
         {{ 'buy now' | escape }}
       </button>
@@ -182,5 +194,10 @@
   .product-info_wrapper .cta .custom-button--outline {
     background: var(--avure-light);
     color: var(--fill-dark);
+  }
+  /* sold out: the buttons keep their size */
+  .product-info_wrapper .cta .custom-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 {%- endstylesheet -%}

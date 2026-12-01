@@ -13,6 +13,9 @@
     <a href="{{ product.url }}" class="product-image_link" aria-label="{{ product.title | escape }}">
       {{ product.featured_image | image_url: width: 500 | image_tag: class: 'product-image', alt: product.title }}
     </a>
+    {%- unless product.available -%}
+      <span class="avure-soldout">Sold out</span>
+    {%- endunless -%}
 
     <div class="product-card_hedear">
       {%- if product.has_only_default_variant -%}
@@ -30,7 +33,7 @@
           <span class="icon-add">{% render 'shopping-cart-add' %}</span>
           <span class="icon-added">{% render 'shopping-cart-add-check' %}</span>
         </button>
-      {%- else -%}
+      {%- elsif product.available -%}
         <a
           href="{{ product.url }}"
           class="shopping-cart-add_container"
@@ -38,6 +41,10 @@
         >
           {% render 'shopping-cart-add' %}
         </a>
+      {%- else -%}
+        <button type="button" class="shopping-cart-add_container" aria-label="{{ product.title | escape }}: sold out" disabled>
+          {% render 'shopping-cart-add' %}
+        </button>
       {%- endif -%}
 
       {%- render 'product-badge', product: product, badge: badge_override -%}
@@ -52,6 +59,29 @@
 </li>
 
 {%- stylesheet -%}
+  /* "Sold out" label over the bottom-left of a card image (no layout change); used by the product,
+     routine and routines-page cards */
+  .avure-soldout {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    z-index: 2;
+    padding: 0.3em 0.7em;
+    border-radius: 999px;
+    background: #0b0b0a;
+    color: #f9faf9;
+    font-family: var(--text-font-primary);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .shopping-cart-add_container:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
   .product-card_container {
     scroll-snap-align: start;
     display: flex;
