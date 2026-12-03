@@ -355,9 +355,13 @@
       padding-top: 0.3em;
     }
   }
-  /* button labels have a descender (p): split the difference between cap and ink centring */
+  /* labels with a descender (p in Open Maps, g in Alger / Tlemcen): split the difference between cap
+     and ink centring */
   .pharmacy-finder__btn .pharmacy-finder__label {
     translate: 0 -0.05em;
+  }
+  .pharmacy-finder__pill .pharmacy-finder__label {
+    translate: 0 -0.04em;
   }
   .pharmacy-finder__pill[aria-pressed='true'] {
     background: var(--pf-ink);

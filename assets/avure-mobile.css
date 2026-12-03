@@ -18,6 +18,23 @@
 @media (max-width: 767px) {
   /* ------------------------------------------------------------------ 1. Global */
 
+  /* Home, phones (Figma mobile): "Where you'll find us" comes after "The science behind Avure"; desktop
+     keeps the template order (before it). Reordered with flex `order`, not rendered twice. No overflow /
+     transform / contain on #MainContent: the science section's sticky area must keep pinning. */
+  body.template-index #MainContent {
+    display: flex;
+    flex-direction: column;
+  }
+  body.template-index #MainContent > * {
+    min-width: 0;
+  }
+  body.template-index #MainContent > .shopify-section:has(.science-behind-avure_wrapper) {
+    order: 1;
+  }
+  body.template-index #MainContent > .shopify-section:has(.pharmacy-finder) {
+    order: 2;
+  }
+
   /* Claims (announcement) bar: 61 high, JetBrains Mono 24 */
   body:not(#_) .announcement-bar {
     height: calc(61 * var(--fu));
