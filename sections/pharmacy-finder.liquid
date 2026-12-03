@@ -1,0 +1,607 @@
+{%- comment -%}
+  "Where you'll find us": partner pharmacies with a Google Maps embed (no API key).
+  Blocks "pharmacy": name, city, address, phone, maps_url. City pills = All + the cities of the blocks,
+  in block order (trimmed, case-insensitive). No blocks: nothing is rendered.
+  Figma: Home, "Website - Desktop Version" / "Website - Mobile Version" (_reference/figma-spec/where-to-find-us_*).
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+  {%- liquid
+    assign keys = '|'
+    assign cities = ''
+    for block in section.blocks
+      assign city = block.settings.city | strip
+      if city == blank
+        continue
+      endif
+      assign key = city | downcase
+      assign needle = '|' | append: key | append: '|'
+      unless keys contains needle
+        assign keys = keys | append: key | append: '|'
+        assign cities = cities | append: city | append: '§'
+      endunless
+    endfor
+    assign city_list = cities | split: '§'
+
+    assign default_key = section.settings.default_city | strip | downcase
+    assign default_needle = '|' | append: default_key | append: '|'
+    assign selected_key = ''
+    assign selected_city = ''
+    if default_key != blank and keys contains default_needle
+      assign selected_key = default_key
+      for c in city_list
+        assign ck = c | downcase
+        if ck == selected_key
+          assign selected_city = c
+        endif
+      endfor
+    endif
+
+    if selected_key == blank
+      assign map_query = 'Algeria'
+      assign map_zoom = 5
+    else
+      assign map_query = selected_city | append: ', Algeria'
+      assign map_zoom = 12
+    endif
+  -%}
+
+  <section
+    class="pharmacy-finder"
+    id="PharmacyFinder-{{ section.id }}"
+    data-pharmacy-finder
+    aria-labelledby="PharmacyFinder-{{ section.id }}-title"
+  >
+    <header class="pharmacy-finder__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="pharmacy-finder__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="pharmacy-finder__title" id="PharmacyFinder-{{ section.id }}-title">
+        {{- section.settings.title | escape -}}
+      </h2>
+      {%- if section.settings.text != blank -%}
+        <p class="pharmacy-finder__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    <div class="pharmacy-finder__body">
+      <div class="pharmacy-finder__pills" role="group" aria-label="Filter pharmacies by city">
+        <button
+          type="button"
+          class="pharmacy-finder__pill"
+          data-city-key=""
+          data-city=""
+          aria-pressed="{% if selected_key == blank %}true{% else %}false{% endif %}"
+        >
+          <span class="pharmacy-finder__label">{{- section.settings.all_label | default: 'All' | escape -}}</span>
+        </button>
+        {%- for city in city_list -%}
+          {%- assign ck = city | downcase -%}
+          <button
+            type="button"
+            class="pharmacy-finder__pill"
+            data-city-key="{{ ck | escape }}"
+            data-city="{{ city | escape }}"
+            aria-pressed="{% if ck == selected_key %}true{% else %}false{% endif %}"
+          >
+            <span class="pharmacy-finder__label">{{- city | escape -}}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <div class="pharmacy-finder__map">
+        <iframe
+          src="https://www.google.com/maps?q={{ map_query | url_encode }}&z={{ map_zoom }}&output=embed"
+          data-query="{{ map_query | escape }}"
+          title="Map of Avure pharmacies"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="pharmacy-finder__list-wrap">
+        <ul class="pharmacy-finder__list" data-list>
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign name = block.settings.name | strip
+              assign city = block.settings.city | strip
+              assign address = block.settings.address | strip
+              assign phone = block.settings.phone | strip
+              assign ck = city | downcase
+              assign query = name
+              if address != blank
+                assign address_q = address
+                assign last_char = address | slice: -1
+                if last_char == '.'
+                  assign address_len = address | size | minus: 1
+                  assign address_q = address | slice: 0, address_len
+                endif
+                assign query = query | append: ', ' | append: address_q
+              endif
+              if city != blank
+                assign query = query | append: ', ' | append: city
+              endif
+              assign query = query | append: ', Algeria'
+              assign query_encoded = query | url_encode
+              if block.settings.maps_url != blank
+                assign maps_href = block.settings.maps_url
+              else
+                assign maps_href = 'https://www.google.com/maps/search/?api=1&query=' | append: query_encoded
+              endif
+            -%}
+            <li
+              class="pharmacy-finder__item"
+              data-item
+              data-city-key="{{ ck | escape }}"
+              data-query="{{ query | escape }}"
+              tabindex="0"
+              {% if selected_key != blank and ck != selected_key %}
+                hidden
+              {% endif %}
+              {{ block.shopify_attributes }}
+            >
+              <div class="pharmacy-finder__item-head">
+                <h3 class="pharmacy-finder__name">{{ name | escape }}</h3>
+                {%- if city != blank -%}
+                  <span class="pharmacy-finder__city">{{ city | escape }}</span>
+                {%- endif -%}
+              </div>
+              {%- if address != blank -%}
+                <p class="pharmacy-finder__address">{{ address | escape }}</p>
+              {%- endif -%}
+              <div class="pharmacy-finder__actions">
+                <a
+                  class="pharmacy-finder__btn"
+                  href="{{ maps_href }}"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Open {{ name | escape }} in Google Maps (new tab)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 6.1 12.1 6.4 12.4a.8.8 0 0 0 1.2 0C12.9 21.1 19 14.2 19 9a7 7 0 0 0-7-7Zm0 17.7C10.5 17.9 6.6 12.9 6.6 9a5.4 5.4 0 0 1 10.8 0c0 3.9-3.9 8.9-5.4 10.7ZM12 5.6A3.4 3.4 0 1 0 15.4 9 3.4 3.4 0 0 0 12 5.6Zm0 5.2A1.8 1.8 0 1 1 13.8 9 1.8 1.8 0 0 1 12 10.8Z"/>
+                  </svg>
+                  <span class="pharmacy-finder__label">Open Maps</span>
+                </a>
+                {%- if phone != blank -%}
+                  <a
+                    class="pharmacy-finder__btn"
+                    href="tel:{{ phone | remove: ' ' | remove: '.' | remove: '-' | escape }}"
+                    aria-label="Call {{ name | escape }}"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path fill="currentColor" d="M20 15.5c-1.2 0-2.4-.2-3.6-.6a1 1 0 0 0-1 .2l-2.2 2.2a15.1 15.1 0 0 1-6.6-6.6l2.2-2.2a1 1 0 0 0 .3-1A11.4 11.4 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1Z"/>
+                    </svg>
+                    <span class="pharmacy-finder__label">Call</span>
+                  </a>
+                {%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <button type="button" class="pharmacy-finder__more" data-more hidden>
+          <span class="pharmacy-finder__label">{{- section.settings.more_label | default: 'Show more' | escape -}}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const root = document.getElementById('PharmacyFinder-{{ section.id }}');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = 'true';
+
+      const pills = [...root.querySelectorAll('.pharmacy-finder__pill')];
+      const items = [...root.querySelectorAll('[data-item]')];
+      const list = root.querySelector('[data-list]');
+      const more = root.querySelector('[data-more]');
+      const frame = root.querySelector('.pharmacy-finder__map iframe');
+      const MOBILE_COUNT = 4;
+      const mobile = window.matchMedia('(max-width: 1023px)');
+      let expanded = false;
+
+      // only swap the iframe when the query changes
+      const showOnMap = (query, zoom) => {
+        if (frame.dataset.query === query) return;
+        frame.dataset.query = query;
+        frame.src = `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`;
+      };
+
+      // mobile: first 4 matching rows, then "Show more"
+      const applyLimit = () => {
+        const visible = items.filter((item) => !item.hidden);
+        visible.forEach((item, i) => item.classList.toggle('is-extra', !expanded && i >= MOBILE_COUNT));
+        more.hidden = expanded || visible.length <= MOBILE_COUNT;
+      };
+
+      const select = (pill) => {
+        const key = pill.dataset.cityKey;
+        pills.forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
+        items.forEach((item) => {
+          item.hidden = key !== '' && item.dataset.cityKey !== key;
+          item.classList.remove('is-active');
+        });
+        expanded = false;
+        applyLimit();
+        list.scrollTop = 0;
+        if (key === '') showOnMap('Algeria', 5);
+        else showOnMap(`${pill.dataset.city}, Algeria`, 12);
+      };
+
+      pills.forEach((pill) => pill.addEventListener('click', () => select(pill)));
+
+      const activate = (item) => {
+        items.forEach((i) => i.classList.toggle('is-active', i === item));
+        showOnMap(item.dataset.query, 16);
+      };
+      list.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-item]');
+        if (!item || e.target.closest('a, button')) return;
+        activate(item);
+      });
+      list.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const item = e.target.closest('[data-item]');
+        if (!item || e.target !== item) return;
+        e.preventDefault();
+        activate(item);
+      });
+
+      more.addEventListener('click', () => {
+        expanded = true;
+        applyLimit();
+      });
+      mobile.addEventListener?.('change', applyLimit);
+      applyLimit();
+    })();
+  </script>
+{%- endif -%}
+
+{%- stylesheet -%}
+  /* one Figma unit: the mobile frame is 768 wide; from 1024 the desktop frame is about 0.517x the
+     mobile frame in vw (row 10.9vw vs 162/768) */
+  .pharmacy-finder {
+    --pf-u: calc(100vw / 768);
+    --pf-ink: #0b0b0a;
+    --pf-line: #d4d4d3;
+    padding-block: calc(55 * var(--pf-u)) calc(48 * var(--pf-u));
+    text-align: center;
+  }
+  @media (min-width: 768px) {
+    .pharmacy-finder {
+      --pf-u: min(calc(100vw / 768), 1px);
+    }
+  }
+  .pharmacy-finder [hidden] {
+    display: none !important;
+  }
+
+  /* header: same type as "In their words" (sections/testimonials.liquid + avure-*.css) */
+  .pharmacy-finder__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: calc(40 * var(--pf-u));
+  }
+  .pharmacy-finder__eyebrow {
+    margin: 0;
+    font-family: var(--text-font-accent);
+    font-size: calc(16 * var(--pf-u));
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: #1d1d1b;
+  }
+  .pharmacy-finder__title {
+    max-width: calc(600 * var(--pf-u));
+    margin: calc(14 * var(--pf-u)) 0 0;
+    font-family: var(--text-font-primary);
+    font-size: calc(40 * var(--pf-u));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #1d1d1b;
+  }
+  .pharmacy-finder__text {
+    max-width: calc(600 * var(--pf-u));
+    margin: calc(15 * var(--pf-u)) 0 0;
+    font-family: var(--text-font-primary);
+    font-size: calc(20 * var(--pf-u));
+    font-weight: 400;
+    line-height: calc(22 * var(--pf-u));
+    color: #41413f;
+    text-wrap: balance;
+  }
+
+  /* phones / tablets: pills, map (full width), list */
+  .pharmacy-finder__body {
+    margin-top: calc(30 * var(--pf-u));
+    text-align: start;
+  }
+  .pharmacy-finder__pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(7 * var(--pf-u)) calc(8 * var(--pf-u));
+    padding-inline: calc(40 * var(--pf-u));
+  }
+  .pharmacy-finder__pill {
+    height: calc(31 * var(--pf-u));
+    padding: 0 calc(16 * var(--pf-u));
+    border: 1px solid var(--pf-ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pf-ink);
+    font-family: var(--text-font-primary);
+    font-size: calc(18 * var(--pf-u));
+    font-weight: 400;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Acumin sits high in its line box: trim it to cap height so the label is centred in the pill */
+  .pharmacy-finder__label {
+    display: block;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+  }
+  @supports not (text-box: trim-both cap alphabetic) {
+    .pharmacy-finder__label {
+      padding-top: 0.3em;
+    }
+  }
+  /* button labels have a descender (p): split the difference between cap and ink centring */
+  .pharmacy-finder__btn .pharmacy-finder__label {
+    translate: 0 -0.05em;
+  }
+  .pharmacy-finder__pill[aria-pressed='true'] {
+    background: var(--pf-ink);
+    color: #fff;
+  }
+  .pharmacy-finder__pill:focus-visible,
+  .pharmacy-finder__btn:focus-visible,
+  .pharmacy-finder__more:focus-visible,
+  .pharmacy-finder__item:focus-visible {
+    outline: 2px solid var(--pf-ink);
+    outline-offset: 2px;
+  }
+  .pharmacy-finder__map {
+    position: relative;
+    height: calc(386 * var(--pf-u));
+    margin-top: calc(10 * var(--pf-u));
+    background: #e6e6e5;
+  }
+  .pharmacy-finder__map iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .pharmacy-finder__list-wrap {
+    padding-inline: calc(65 * var(--pf-u)) calc(68 * var(--pf-u));
+  }
+  .pharmacy-finder__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pharmacy-finder__item {
+    padding: calc(15 * var(--pf-u)) 0 calc(20 * var(--pf-u));
+    border-bottom: 1px solid var(--pf-line);
+    cursor: pointer;
+  }
+  .pharmacy-finder__item.is-active .pharmacy-finder__name {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .pharmacy-finder__item-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(16 * var(--pf-u));
+  }
+  .pharmacy-finder__name,
+  .pharmacy-finder__city {
+    margin: 0;
+    font-family: var(--font-poppins);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--pf-ink);
+  }
+  .pharmacy-finder__name {
+    font-size: calc(30 * var(--pf-u));
+  }
+  .pharmacy-finder__city {
+    flex: 0 0 auto;
+    font-size: calc(24 * var(--pf-u));
+  }
+  .pharmacy-finder__address {
+    margin: calc(14 * var(--pf-u)) 0 0;
+    font-family: var(--text-font-primary);
+    font-size: calc(20 * var(--pf-u));
+    line-height: 1;
+    color: #41413f;
+  }
+  .pharmacy-finder__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(22 * var(--pf-u));
+    margin-top: calc(22 * var(--pf-u));
+  }
+  .pharmacy-finder__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(10 * var(--pf-u));
+    height: calc(40 * var(--pf-u));
+    padding: 0 calc(18 * var(--pf-u));
+    border-radius: 999px;
+    background: var(--pf-ink);
+    color: #fff;
+    font-family: var(--text-font-primary);
+    font-size: calc(20 * var(--pf-u));
+    line-height: 1;
+    text-decoration: none;
+  }
+  /* bigger tap target than the drawn button (rows are 20+ apart) */
+  .pharmacy-finder__btn::after {
+    content: '';
+    position: absolute;
+    inset: calc(-10 * var(--pf-u)) calc(-6 * var(--pf-u));
+  }
+  .pharmacy-finder__btn svg {
+    width: calc(22 * var(--pf-u));
+    height: calc(22 * var(--pf-u));
+    flex: 0 0 auto;
+  }
+  .pharmacy-finder__more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: calc(28 * var(--pf-u)) auto 0;
+    height: calc(56 * var(--pf-u));
+    min-height: 40px;
+    padding: 0 calc(40 * var(--pf-u));
+    border: 1px solid var(--pf-ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pf-ink);
+    font-family: var(--text-font-primary);
+    font-size: calc(20 * var(--pf-u));
+    line-height: 1;
+    cursor: pointer;
+  }
+  @media (max-width: 1023px) {
+    .pharmacy-finder__item.is-extra {
+      display: none;
+    }
+  }
+
+  /* desktop (Figma desktop frame, % of its width): left column 3.2-50.4, map 52.9 to the right edge,
+     map 37vw high, top aligned with the pills; the list scrolls inside the map height */
+  @media (min-width: 1024px) {
+    .pharmacy-finder {
+      --pf-u: 0.0673vw;
+      padding-block: 3.8vw 8vw;
+    }
+    .pharmacy-finder__header {
+      padding-inline: 3.2vw;
+    }
+    /* Figma desktop: eyebrow JBM 16 (1.11vw), title 40 (2.78vw) uppercase on 2 lines (first line
+       34.8vw wide), text 18 (1.25vw) / 1.48vw, 2 lines 39.8vw wide */
+    .pharmacy-finder__eyebrow {
+      font-size: 1.11vw;
+    }
+    .pharmacy-finder__title {
+      max-width: 37vw;
+      margin-top: 0.7vw;
+      font-size: 2.78vw;
+      line-height: 1;
+    }
+    .pharmacy-finder__text {
+      max-width: 41vw;
+      margin-top: 0.6vw;
+      font-size: 1.25vw;
+      line-height: 1.48vw;
+    }
+    .pharmacy-finder__body {
+      display: grid;
+      grid-template-columns: 3.2% 47.2% 2.5% minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 37vw;
+      margin-top: 3.2vw;
+    }
+    .pharmacy-finder__pills {
+      grid-column: 2;
+      grid-row: 1;
+      gap: 0.6vw 0.55vw;
+      padding-inline: 0;
+    }
+    .pharmacy-finder__pill {
+      height: 1.9vw;
+      padding-inline: 1vw;
+      font-size: 0.95vw;
+    }
+    .pharmacy-finder__map {
+      grid-column: 4;
+      grid-row: 1 / 3;
+      height: auto;
+      margin-top: 0;
+    }
+    .pharmacy-finder__list-wrap {
+      grid-column: 2;
+      grid-row: 2;
+      min-height: 0;
+      margin-top: 1.4vw;
+      padding-inline: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #a5a5a1 transparent;
+    }
+    .pharmacy-finder__list-wrap::-webkit-scrollbar {
+      width: 4px;
+    }
+    .pharmacy-finder__list-wrap::-webkit-scrollbar-thumb {
+      background: #a5a5a1;
+      border-radius: 4px;
+    }
+    .pharmacy-finder__btn {
+      height: 2.54vw;
+    }
+    .pharmacy-finder__more {
+      display: none;
+    }
+  }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Where you'll find us",
+  "tag": "div",
+  "class": "section-pharmacy-finder",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Where you'll find us" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Sold where a pharmacist can advise you." },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Avure is stocked in partner pharmacies across Algeria. Visit one for a conversation about your skin, then take your routine home."
+    },
+    {
+      "type": "text",
+      "id": "default_city",
+      "label": "City selected at first",
+      "info": "Used when a pharmacy has this city; otherwise \"All\" is selected.",
+      "default": "Alger"
+    },
+    { "type": "text", "id": "all_label", "label": "\"All\" label", "default": "All" },
+    { "type": "text", "id": "more_label", "label": "\"Show more\" label (phones)", "default": "Show more" }
+  ],
+  "blocks": [
+    {
+      "type": "pharmacy",
+      "name": "Pharmacy",
+      "limit": 50,
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Pharmacie" },
+        { "type": "text", "id": "city", "label": "City", "info": "One filter pill per city, e.g. Alger, Oran, Tlemcen.", "default": "Alger" },
+        { "type": "text", "id": "address", "label": "Address" },
+        { "type": "text", "id": "phone", "label": "Phone", "info": "Empty: no Call button" },
+        { "type": "url", "id": "maps_url", "label": "Google Maps link", "info": "Empty: a Google Maps search for the name and address" }
+      ]
+    }
+  ],
+  "max_blocks": 50,
+  "presets": [{ "name": "Where you'll find us" }]
+}
+{% endschema %}

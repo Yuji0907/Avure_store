@@ -290,6 +290,54 @@
         "description_line_height": 110,
         "description_alignment": "left"
       }
+    },
+    "pharmacy_finder": {
+      "type": "pharmacy-finder",
+      "blocks": {
+        "pharmacy_1": {
+          "type": "pharmacy",
+          "settings": {
+            "name": "Pharmacie Du Cadix",
+            "city": "Alger",
+            "address": "30 Rue Debbih Cherif, Casbah, Alger, Alger Centre.",
+            "phone": "",
+            "maps_url": ""
+          }
+        },
+        "pharmacy_2": {
+          "type": "pharmacy",
+          "settings": {
+            "name": "Pharmacie El Wahda",
+            "city": "Alger",
+            "address": "15 Boulevard Amirouche, Hydra, Alger.",
+            "phone": "",
+            "maps_url": ""
+          }
+        },
+        "pharmacy_3": {
+          "type": "pharmacy",
+          "settings": {
+            "name": "Pharmacie Bejaia Santé",
+            "city": "Alger",
+            "address": "7 Rue Des Martyrs, Birkhadem.",
+            "phone": "",
+            "maps_url": ""
+          }
+        }
+      },
+      "block_order": [
+        "pharmacy_1",
+        "pharmacy_2",
+        "pharmacy_3"
+      ],
+      "settings": {
+        "eyebrow": "Where you'll find us",
+        "title": "Sold where a pharmacist can advise you.",
+        "text": "Avure is stocked in partner pharmacies across Algeria. Visit one for a conversation about your skin, then take your routine home.",
+        "default_city": "Alger",
+        "all_label": "All",
+        "more_label": "Show more"
+      }
     }
   },
   "order": [
@@ -302,6 +350,7 @@
     "skincare_steps",
     "testimonials",
     "customer_feedbacks",
+    "pharmacy_finder",
     "science"
   ]
 }
