@@ -115,13 +115,17 @@
   }
 
   /* ---------- Scroll-driven mode (class set by the script) ----------
-     The wrapper is the tall outer box (height set inline); the sticky area pins for 100svh; the cards
+     The wrapper is the tall outer box (height set inline). The sticky area pins in the middle of the
+     screen: desktop 100svh tall (the cards fill it), phones/tablet as tall as its content (header + cards
+     + the section's Figma padding 55 / 65), so there are no empty bands above and below it while the
+     section scrolls in and out; --pin-h is its height, from the script. The cards
      are one flex row moved with transform. Header above the cards at every size. Cards are Figma
      457 / 768 of the screen wide (square image), 12 / 768 apart; --swipe-card comes from the
      script and is smaller on short screens so the header + cards fit. Selectors start with
      body #MainContent so they win over assets/avure-mobile.css and avure-desktop.css. */
   .science-behind-avure_wrapper {
     --swipe-card-max: calc(100vw * 457 / 768);
+    --pin-top-min: 0px;
   }
   body #MainContent .science-behind-avure_wrapper.is-scroll-driven {
     display: block;
@@ -130,7 +134,7 @@
   }
   body #MainContent .is-scroll-driven .science-behind-avure_sticky {
     position: sticky;
-    top: 0;
+    top: max(var(--pin-top-min), calc((100svh - var(--pin-h, 100svh)) / 2));
     height: 100vh;
     height: 100svh;
     overflow: hidden;
@@ -139,6 +143,15 @@
     justify-content: center;
     align-items: center;
     padding-block: calc(55 * var(--fu)) calc(65 * var(--fu));
+  }
+  @media (max-width: 1023px) {
+    .science-behind-avure_wrapper {
+      --pin-top-min: var(--header-height, 0px);
+    }
+    body #MainContent .is-scroll-driven .science-behind-avure_sticky {
+      height: auto;
+      justify-content: flex-start;
+    }
   }
   body #MainContent .is-scroll-driven .science-behind-avure_container {
     flex-direction: column;

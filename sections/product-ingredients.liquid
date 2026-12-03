@@ -100,15 +100,19 @@
 }
 
 /* ---------- Scroll-driven mode (class set by assets/scroll-swipe.js) ----------
-   Pinned area 100svh; the cards are one flex row moved with transform. --swipe-card-max is the card
+   The pinned area pins in the middle of the screen: desktop 100svh tall, phones/tablet as tall as its
+   content (intro + cards + padding), so no empty bands above / below it; --pin-h comes from the script.
+   The cards are one flex row moved with transform. --swipe-card-max is the card
    width the layout wants (phones: Figma 506 px of the 768 frame; desktop: 2.2 cards in the 65% column);
    the script lowers --swipe-card on short screens so the intro and the cards fit. */
 .product-ingredients_wrapper{
     --swipe-card-max: calc(506 * var(--fu));
+    --pin-top-min: var(--header-height, 0px);
 }
 @media (min-width: 1024px){
     .product-ingredients_wrapper{
         --swipe-card-max: calc(((min(100vw, 1360px) - 40px - 48px) * 0.65 - 1.2rem * 2) / 2.2);
+        --pin-top-min: 0px;
     }
 }
 body #MainContent .product-ingredients_wrapper.is-scroll-driven{
@@ -118,7 +122,7 @@ body #MainContent .product-ingredients_wrapper.is-scroll-driven{
 }
 body #MainContent .is-scroll-driven .product-ingredients_sticky{
     position: sticky;
-    top: 0;
+    top: max(var(--pin-top-min), calc((100svh - var(--pin-h, 100svh)) / 2));
     height: 100vh;
     height: 100svh;
     overflow: hidden;
@@ -159,6 +163,7 @@ body #MainContent .is-scroll-driven .product-ingredients_track .ingredient-image
    cards to the height left under the intro. */
 @media (max-width: 1023px){
     body #MainContent .is-scroll-driven .product-ingredients_sticky{
+        height: auto;
         justify-content: flex-start;
     }
     body #MainContent .is-scroll-driven .product-ingredients-main_container{

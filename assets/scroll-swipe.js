@@ -3,7 +3,7 @@
 
   Markup:
     <div data-scroll-swipe data-scroll-swipe-image=".selector-of-card-image" data-scroll-swipe-ratio="1.25">
-      <div data-scroll-swipe-sticky>            pinned area (CSS: sticky, top 0, height 100svh)
+      <div data-scroll-swipe-sticky>            pinned area (CSS: sticky; see "Pinned box" below)
         ...                                     header / intro, any layout
         <div data-scroll-swipe-viewport>        visible width of the cards
           <div data-scroll-swipe-track>         one row of cards, moved with transform
@@ -19,12 +19,20 @@
   progress = scrolled / scrollLength, x = progress x distance. The cards follow the scroll 1:1 with a
   light smoothing (half the remaining gap per frame), no pull toward a card.
 
-  Card size: --swipe-card (px) = the smaller of the CSS value --swipe-card-max (set per section and
-  breakpoint) and the room left in the pinned area for the card image (image height = width x ratio),
-  so on a short screen the cards shrink, never the text.
+  Pinned box: the section CSS sets its height (100svh on desktop, auto = as tall as its content on
+  phones/tablet) and top: max(var(--pin-top-min), calc((100svh - var(--pin-h)) / 2)), so a box shorter
+  than the screen pins in the middle of it, never higher than --pin-top-min (the header height on
+  phones, 0 on desktop). The script writes --pin-h = the box's measured height and counts the progress
+  from the moment the box reaches that top.
 
-  Stability: measured in one deterministic pass on real viewport changes only (width, pinned-area
-  height, image/font load); --swipe-card and the outer height are written only when they change.
+  Card size: --swipe-card (px) = the smaller of the CSS value --swipe-card-max (set per section and
+  breakpoint) and the room the screen leaves for the card image (100svh - --pin-top-min - the box's
+  paddings - what sits above the cards; image height = width x ratio), so on a short screen the cards
+  shrink, never the text. The room comes from the screen, not from the box, so the box's own height
+  never feeds back into the card size.
+
+  Stability: measured in one deterministic pass on real viewport changes only (width, 100svh,
+  image/font load); --swipe-card, --pin-h and the outer height are written only when they change.
   Set window.AvureScrollSwipeDebug = true to log every --swipe-card write.
 */
 (() => {
@@ -44,6 +52,16 @@
     return width;
   };
 
+  /* 100svh in px (the small viewport: the iOS toolbar showing / hiding doesn't change it) */
+  const screenHeight = (host) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:0;height:100vh;height:100svh';
+    host.appendChild(probe);
+    const height = probe.getBoundingClientRect().height;
+    probe.remove();
+    return height || window.innerHeight;
+  };
+
   const create = (outer) => {
     const sticky = outer.querySelector('[data-scroll-swipe-sticky]');
     const viewport = outer.querySelector('[data-scroll-swipe-viewport]');
@@ -60,18 +78,23 @@
     let frame = 0;
     let cardPx = 0;
     let heightPx = 0;
+    let pinPx = 0;
+    let pinTop = 0;
     let lastWidth = 0;
-    let lastStickyHeight = 0;
+    let lastScreen = 0;
 
     const reset = () => {
       outer.classList.remove('is-scroll-driven');
       outer.style.height = '';
       outer.style.removeProperty('--swipe-card');
+      outer.style.removeProperty('--pin-h');
       track.style.transform = '';
       distance = 0;
       scrollLength = 0;
       cardPx = 0;
       heightPx = 0;
+      pinPx = 0;
+      pinTop = 0;
     };
 
     /* write --swipe-card only for a real change (>= 2px) */
@@ -91,23 +114,26 @@
       return first.getBoundingClientRect().height - image.getBoundingClientRect().height;
     };
 
-    /* One deterministic pass from fixed inputs (pinned-area height, layout above the cards, max width).
+    /* One deterministic pass from fixed inputs (screen height, layout above the cards, max width).
        No observers on the cards, so a new card size can't trigger another measure. */
     const measure = () => {
       if (reduce.matches || track.children.length < 2) return reset();
       outer.classList.add('is-scroll-driven');
       lastWidth = window.innerWidth;
-      lastStickyHeight = sticky.clientHeight;
+      const screen = screenHeight(outer);
+      lastScreen = screen;
+      const topMin = resolveLength(outer, '--pin-top-min');
 
       const max = resolveLength(outer, '--swipe-card-max') || window.innerWidth * 0.6;
       let card = max;
       if (imageSelector && track.firstElementChild.querySelector(imageSelector)) {
-        /* room for the cards = pinned height - paddings - what sits above the cards. Measured from the
-           top of the pinned content (not of the pinned box), so a centred layout can't hide an overflow. */
+        /* room for the cards = screen - minimum pin offset - paddings - what sits above the cards.
+           Measured from the top of the pinned content (not of the pinned box), so a centred layout
+           can't hide an overflow. */
         const stickyStyle = getComputedStyle(sticky);
         const contentTop = (sticky.firstElementChild || viewport).getBoundingClientRect().top;
         const above = viewport.getBoundingClientRect().top - contentTop;
-        const room = sticky.clientHeight - px(stickyStyle.paddingTop) - px(stickyStyle.paddingBottom) - above;
+        const room = screen - topMin - px(stickyStyle.paddingTop) - px(stickyStyle.paddingBottom) - above;
         /* text height measured at the max width, then once more at the resulting width (narrower cards
            can wrap one more line); two fixed passes, then done */
         card = Math.min(max, (room - textHeight(max)) / ratio);
@@ -117,12 +143,18 @@
       }
       setCard(card);
 
-      /* travel, pinned scroll length (from the pinned area's svh height, so the iOS toolbar can't move it)
-         and the outer height, written only when it changes */
+      /* travel, pinned scroll length (from 100svh, so the iOS toolbar can't move it), the pinned box's
+         height (--pin-h, which only moves its sticky top) and the outer height, written only on change */
       distance = Math.max(0, track.scrollWidth - viewport.clientWidth);
       if (distance < 1) return reset();
-      scrollLength = Math.max(distance, track.children.length * perCard * sticky.clientHeight);
-      const height = Math.round(sticky.offsetHeight + scrollLength);
+      scrollLength = Math.max(distance, track.children.length * perCard * screen);
+      const pin = Math.round(sticky.offsetHeight);
+      if (pin !== pinPx) {
+        pinPx = pin;
+        outer.style.setProperty('--pin-h', `${pin}px`);
+      }
+      pinTop = px(getComputedStyle(sticky).top);
+      const height = Math.round(pin + scrollLength);
       if (height !== heightPx) {
         heightPx = height;
         outer.style.height = `${height}px`;
@@ -133,8 +165,9 @@
     /* progress from the page scroll; cards follow 1:1 with light smoothing (transform only, no scrolling) */
     const update = (instant) => {
       if (!distance) return;
+      /* the box pins when the outer top reaches the box's sticky top */
       const top = outer.getBoundingClientRect().top;
-      const progress = Math.min(1, Math.max(0, -top / scrollLength));
+      const progress = Math.min(1, Math.max(0, (pinTop - top) / scrollLength));
       target = progress * distance;
       if (instant) x = target;
       cancelAnimationFrame(frame);
@@ -152,9 +185,9 @@
       cancelAnimationFrame(pending);
       pending = requestAnimationFrame(measure);
     };
-    /* only a real viewport change: a new width, or a new pinned-area height (svh, so not the iOS toolbar) */
+    /* only a real viewport change: a new width, or a new 100svh (so not the iOS toolbar) */
     const onResize = () => {
-      if (window.innerWidth === lastWidth && sticky.clientHeight === lastStickyHeight) return;
+      if (window.innerWidth === lastWidth && Math.abs(screenHeight(outer) - lastScreen) < 1) return;
       remeasure();
     };
     const onScroll = () => update(false);
