@@ -7,7 +7,15 @@
         | image_tag: alt: 'coloab image', loading: 'eager', class: 'colab-image'
       }}
     {%- else -%}
-      <img class="colab-image" src="{{ 'colab.png' | asset_url }}" width="400" height="auto" alt="logo">
+      {%- comment -%} Default photo (assets/avure-home-pharmacy.webp, 2000x1354); the image setting overrides it {%- endcomment -%}
+      <img
+        class="colab-image"
+        src="{{ 'avure-home-pharmacy.webp' | asset_url }}"
+        width="2000"
+        height="1354"
+        alt="Pharmacist in a white coat at the pharmacy shelves"
+        loading="lazy"
+      >
     {%- endif -%}
 
     <div class="colab-hero-content">
@@ -75,6 +83,8 @@
     position: relative;
     inset: 0;
     object-fit: cover;
+    /* the pharmacist is on the right of the photo: crop from the left */
+    object-position: right center;
     width: 100%;
     height: auto;
   }

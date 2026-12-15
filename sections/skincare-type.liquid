@@ -3,8 +3,20 @@
     {% if section.settings.video != blank %}
       {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: 'skin-type__video' }}
     {% else %}
-      <video autoplay muted loop playsinline class="skin-type__video">
-        <source src="{{ 'skincare_type.mp4' | asset_url }}" type="video/mp4">
+      {%- comment -%} Default video (assets/avure-home-diagnostic.mp4, 720x1280, no audio); the video setting overrides it {%- endcomment -%}
+      <video
+        class="skin-type__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="{{ 'avure-home-diagnostic-poster.webp' | asset_url }}"
+        width="720"
+        height="1280"
+        aria-hidden="true"
+      >
+        <source src="{{ 'avure-home-diagnostic.mp4' | asset_url }}" type="video/mp4">
       </video>
     {% endif %}
     <div class="skin-type-info__container">

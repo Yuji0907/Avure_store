@@ -1,13 +1,30 @@
-<div class="product-ingredient_wrapper">
+{%- comment -%}
+  A card from a metaobject (item: image, lable) or from a section block:
+  image (image_picker), image_asset (file name in assets/), title, attrs (block.shopify_attributes).
+{%- endcomment -%}
+{%- liquid
+  assign card_image = image | default: item.image
+  assign card_title = title | default: item.lable
+-%}
+<div class="product-ingredient_wrapper" {{ attrs }}>
 
     <div class="ingredient-image_container">
-      {%- if item.image != blank -%}
+      {%- if card_image != blank -%}
         {{ 
-          item.image | image_url: width: 600 | image_tag:
-            alt: item.ingredient_name,
+          card_image | image_url: width: 914 | image_tag:
+            alt: card_title,
             loading: 'eager',
             class:"ingredient-image"
         }}
+      {%- elsif image_asset != blank -%}
+        <img
+          class="ingredient-image"
+          src="{{ image_asset | asset_url }}"
+          alt="{{ card_title | escape }}"
+          width="914"
+          height="914"
+          loading="eager"
+        >
       {%- else -%}
         <p>No image</p>
       {%- endif -%}
@@ -15,7 +32,7 @@
 
     <div class="ingredient-info_container">
         <div>
-            <h1 class="ingredient-name">{{ item.lable }}</h1>
+            <h1 class="ingredient-name">{{ card_title }}</h1>
         </div>
 
 

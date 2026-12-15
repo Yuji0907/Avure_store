@@ -21,9 +21,24 @@
       </div>
       <div class="science-behind-avure_carousel" data-scroll-swipe-viewport>
         <div class="science-behind-avure_track" data-scroll-swipe-track>
-          {% for c in behinde_avure %}
-            {%- render 'image-text-item', item: c -%}
-          {% endfor %}
+          {%- comment -%}
+            Pillar blocks when there are any (image setting, else the file in assets/), otherwise the
+            science_behind_avure metaobjects. Same card markup either way.
+          {%- endcomment -%}
+          {%- if section.blocks.size > 0 -%}
+            {%- for block in section.blocks -%}
+              {%- render 'image-text-item',
+                image: block.settings.image,
+                image_asset: block.settings.image_asset,
+                title: block.settings.title,
+                attrs: block.shopify_attributes
+              -%}
+            {%- endfor -%}
+          {%- else -%}
+            {% for c in behinde_avure %}
+              {%- render 'image-text-item', item: c -%}
+            {% endfor %}
+          {%- endif -%}
         </div>
       </div>
     </div>
@@ -380,6 +395,23 @@
       "default": "left"
     }
   ],
+  "blocks": [
+    {
+      "type": "pillar",
+      "name": "Pillar",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        {
+          "type": "text",
+          "id": "image_asset",
+          "label": "Image file in the theme assets",
+          "info": "Used when no image is picked, e.g. avure-science-pillar-1.webp"
+        },
+        { "type": "text", "id": "title", "label": "Title" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
   "presets": [
     {
       "name": "Science behind Avure"

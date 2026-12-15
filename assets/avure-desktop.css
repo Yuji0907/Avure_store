@@ -357,6 +357,9 @@
     inset: 0;
     height: 100%;
     object-fit: cover;
+    /* wide, 600px-high banner crops top and bottom: the pharmacist's face is in the top third of the
+       default photo, so keep it in frame from 1024 to 1920 */
+    object-position: right 15%;
   }
   body #MainContent .colab-hero-content {
     justify-content: center;

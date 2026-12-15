@@ -26,6 +26,44 @@
     },
     "science": {
       "type": "science-behinde-avure",
+      "blocks": {
+        "pillar_1": {
+          "type": "pillar",
+          "settings": {
+            "image_asset": "avure-science-pillar-1.webp",
+            "title": "Built for sensitive skin."
+          }
+        },
+        "pillar_2": {
+          "type": "pillar",
+          "settings": {
+            "image_asset": "avure-science-pillar-2.webp",
+            "title": "Biocompatible by design."
+          }
+        },
+        "pillar_3": {
+          "type": "pillar",
+          "disabled": true,
+          "settings": {
+            "image_asset": "avure-science-pillar-3.webp",
+            "title": "[TITLE FROM CLIENT]"
+          }
+        },
+        "pillar_4": {
+          "type": "pillar",
+          "disabled": true,
+          "settings": {
+            "image_asset": "avure-science-pillar-4.webp",
+            "title": "[TITLE FROM CLIENT]"
+          }
+        }
+      },
+      "block_order": [
+        "pillar_1",
+        "pillar_2",
+        "pillar_3",
+        "pillar_4"
+      ],
       "name": "science behinde avure",
       "settings": {}
     },

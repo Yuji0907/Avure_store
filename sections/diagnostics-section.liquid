@@ -1,20 +1,44 @@
 <section class="diagnostics" aria-labelledby="diagnostics-heading-{{ section.id }}">
   <div class="diagnostics__hero">
-    {%- if section.settings.colab_image != blank -%}
+    {%- comment -%}
+      Left half: the video setting, else the image setting, else the default video
+      (assets/avure-skin-diagnostic.mp4, 720x1280, no audio, with its poster). The video has the
+      .diagnostics__image class too, so it gets the same box and object-fit: cover (51% | 49% hero).
+    {%- endcomment -%}
+    {%- if section.settings.video != blank -%}
+      {{
+        section.settings.video
+        | video_tag:
+          autoplay: true,
+          loop: true,
+          muted: true,
+          playsinline: true,
+          controls: false,
+          preload: 'metadata',
+          image_size: '1080x',
+          class: 'diagnostics__image diagnostics__video'
+      }}
+    {%- elsif section.settings.colab_image != blank -%}
       {{
         section.settings.colab_image
         | image_url: width: 2000
         | image_tag: alt: section.settings.colab_image.alt, loading: 'eager', class: 'diagnostics__image'
       }}
     {%- else -%}
-      <img
-        class="diagnostics__image"
-        src="{{ 'Skin diagnostic - hero.png' | asset_url }}"
-        width="2000"
-        height="1200"
-        alt="{{ section.settings.image_alt | escape }}"
-        loading="eager"
+      <video
+        class="diagnostics__image diagnostics__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="{{ 'avure-skin-diagnostic-poster.webp' | asset_url }}"
+        width="720"
+        height="1280"
+        aria-label="{{ section.settings.image_alt | escape }}"
       >
+        <source src="{{ 'avure-skin-diagnostic.mp4' | asset_url }}" type="video/mp4">
+      </video>
     {%- endif -%}
 
     <div class="diagnostics__content">
@@ -166,9 +190,16 @@
       "content": "Hero image"
     },
     {
+      "type": "video",
+      "id": "video",
+      "label": "Video",
+      "info": "Plays muted on a loop. Empty: the image below, else the default Avure skin diagnostic video."
+    },
+    {
       "type": "image_picker",
       "id": "colab_image",
-      "label": "Image"
+      "label": "Image",
+      "info": "Used when no video is set."
     },
     {
       "type": "text",

@@ -2318,6 +2318,7 @@
     height: calc(768 * var(--fu));
     max-height: none;
     object-fit: cover;
+    object-position: 70% 40%;
   }
   body #MainContent .skin-quiz__results {
     width: 100%;
