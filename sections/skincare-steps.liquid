@@ -89,6 +89,8 @@
         item.classList.toggle('selected', isSelected);
         item.setAttribute('aria-pressed', isSelected);
       });
+      /* bring the chosen tab fully into view when the row scrolls (phones) */
+      heading.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
     };
 
     heading.addEventListener('click', selectHeading);
@@ -115,6 +117,9 @@
   }
   /* the tab lists take the full width of the container (it centres its children, so without this the
      lists shrink to their cards' content and differ from tab to tab) */
+  .skincare-steps__wrapper .step-selector::-webkit-scrollbar {
+    display: none;
+  }
   .skincare-steps__lists {
     align-self: stretch;
     width: 100%;
@@ -135,6 +140,13 @@
       flex-wrap: nowrap;
       justify-content: space-between;
       gap: calc(16 * var(--fu));
+      /* long collection names (other stores, other languages): the row scrolls sideways instead of
+         the tabs overlapping; the padding keeps the selected tab's underline inside the scroll box */
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(16 * var(--fu));
       .selected {
         --color: var(--color-dark);
         font-weight: 700;
@@ -165,8 +177,7 @@
         display: flex;
         flex-direction: column;
         gap: calc(16 * var(--fu));
-        flex: 0 1 auto;
-        min-width: 0;
+        flex: 0 0 auto;
         white-space: nowrap;
       }
     }

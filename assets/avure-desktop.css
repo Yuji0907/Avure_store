@@ -502,7 +502,7 @@
   }
 
   /* Split-scroll pattern (assets/split-scroll.js): the short column pins while the long one scrolls,
-     then both scroll on. .is-pinnable is set only when the short column fits on the screen.
+     then both scroll on. A short column taller than the screen pins by its bottom edge.
      No overflow / transform / contain on ancestors, or sticky stops working. */
   .split-scroll {
     display: grid;
@@ -522,7 +522,8 @@
   }
   .split-scroll.is-pinnable > .split-scroll__short {
     position: sticky;
-    top: calc(var(--header-height, 0px) + 24px);
+    /* --split-top is written by split-scroll.js (negative for a panel taller than the screen) */
+    top: var(--split-top, calc(var(--header-height, 0px) + 24px));
   }
   /* inner wrappers already sit in a column: no extra container padding */
   body.template-product #MainContent .product-container,

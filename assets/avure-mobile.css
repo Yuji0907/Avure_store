@@ -734,7 +734,8 @@
     margin-top: calc(39 * var(--fu));
     display: flex;
     justify-content: space-between;
-    gap: 0;
+    /* min space between tabs when long names make the row scroll sideways */
+    gap: calc(36 * var(--fu));
   }
   body #MainContent .skincare-steps__wrapper .step-selector h2 {
     font-family: var(--text-font-accent);
