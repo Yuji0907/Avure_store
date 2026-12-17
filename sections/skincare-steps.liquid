@@ -3,40 +3,57 @@
     <span class="skincare-steps__heading">
       {{ section.settings.heading | escape }}
     </span>
-    {% assign collection_count = 0 %}
+    {%- comment -%}
+      The step tabs: the collections picked in "Step collections" (max 5). Nothing picked: the first 5
+      collections that have products (routines-duos skipped). Tabs and product lists always match, so a
+      store with many collections still shows 5 clean tabs.
+    {%- endcomment -%}
+    {%- liquid
+      assign picked = section.settings.step_collections
+      assign step_handles = ''
+      assign step_count = 0
+      if picked != blank and picked.size > 0
+        for c in picked
+          if c.products.size > 0 and step_count < 5
+            assign step_handles = step_handles | append: c.handle | append: ','
+            assign step_count = step_count | plus: 1
+          endif
+        endfor
+      else
+        for c in collections
+          if c.handle != 'routines-duos' and c.products.size > 0 and step_count < 5
+            assign step_handles = step_handles | append: c.handle | append: ','
+            assign step_count = step_count | plus: 1
+          endif
+        endfor
+      endif
+      assign step_handles = step_handles | split: ','
+    -%}
 
     <div class="step-selector">
-      {% for collection in collections %}
-        {% unless collection.handle == 'routines-duos' %}
-          {% assign collection_count = collection_count | plus: 1 %}
-          <h2
-            class="{% if collection_count == 1 %}selected{% endif %}"
-            role="button"
-            tabindex="0"
-            data-category="{{ collection.title | handleize }}"
-            aria-pressed="{% if collection_count == 1 %}true{% else %}false{% endif %}"
-          >
-            {{ collection.title | escape }}
-          </h2>
-        {% endunless %}
-      {% endfor %}
+      {%- for handle in step_handles -%}
+        {%- assign collection = collections[handle] -%}
+        <h2
+          class="{% if forloop.first %}selected{% endif %}"
+          role="button"
+          tabindex="0"
+          data-category="{{ collection.title | handleize }}"
+          aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+        >
+          {{ collection.title | escape }}
+        </h2>
+      {%- endfor -%}
     </div>
 
     <div class="skincare-steps__lists">
-      {% for collection in collections %}
-        {% unless collection.handle == 'routines-duos' %}
-          {% if collection.products.size > 0 %}
-            <ul data-category="{{ collection.title | handleize }}" class="all-collections__products" role="list">
-              {% for product in collection.products %}
-                {%- render 'product-card', product: product -%}
-              {% endfor %}
-            </ul>
-
-          {% else %}
-            {% comment %} <p>No products in this collection.</p>   {% endcomment %}
-          {% endif %}
-        {% endunless %}
-      {% endfor %}
+      {%- for handle in step_handles -%}
+        {%- assign collection = collections[handle] -%}
+        <ul data-category="{{ collection.title | handleize }}" class="all-collections__products" role="list">
+          {%- for product in collection.products -%}
+            {%- render 'product-card', product: product -%}
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
     </div>
 
     <a class="skincare-steps__link" href="/collections/all">View all</a>
@@ -246,6 +263,13 @@
   "name": "skin care steps",
   "tag": "section",
   "settings": [
+    {
+      "type": "collection_list",
+      "id": "step_collections",
+      "label": "Step collections",
+      "limit": 5,
+      "info": "Up to 5 collections, one tab each, in this order. Empty: the store's first 5 collections with products."
+    },
     {
       "type": "text",
       "id": "heading",
