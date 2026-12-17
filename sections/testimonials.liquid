@@ -21,7 +21,14 @@
           {%- assign video = block.settings.video -%}
           {%- if video == blank -%}{%- continue -%}{%- endif -%}
           {%- assign poster = block.settings.poster | default: video.preview_image -%}
-          <div class="testimonials-vide__wrapper" {{ block.shopify_attributes }}>
+          <div
+            class="testimonials-vide__wrapper"
+            role="button"
+            tabindex="0"
+            aria-label="Play testimonial video"
+            data-testi-open
+            {{ block.shopify_attributes }}
+          >
             <video
               class="testi-video"
               autoplay
@@ -40,11 +47,18 @@
                 <source src="{{ source.url }}" type="{{ source.mime_type }}">
               {%- endfor -%}
             </video>
+            <span class="testi-play" aria-hidden="true"></span>
           </div>
         {%- endfor -%}
       {%- else -%}
         {%- for testimonial in testimonials -%}
-          <div class="testimonials-vide__wrapper">
+          {%- comment -%} only cards with a video open the player {%- endcomment -%}
+          <div
+            class="testimonials-vide__wrapper"
+            {% if testimonial.media != blank %}
+              role="button" tabindex="0" aria-label="Play testimonial video" data-testi-open
+            {% endif %}
+          >
             {%- if testimonial.media != blank -%}
               {{
                 testimonial.media.value
@@ -57,6 +71,7 @@
                   controls: false,
                   class: 'testi-video'
               }}
+              <span class="testi-play" aria-hidden="true"></span>
             {%- endif -%}
           </div>
         {%- endfor -%}
@@ -64,6 +79,142 @@
     </div>
   </div>
 </section>
+
+{%- comment -%}
+  Player: one shared dialog per section (outside .testimonials-wrapper, so its `div` rules don't apply).
+  A tap on a card opens it with a new <video> (same sources, controls, sound on, from 0). Closes on x,
+  Esc and a click on the backdrop; closing stops and unloads the video.
+{%- endcomment -%}
+<dialog class="testi-player" data-testi-player aria-label="Testimonial video">
+  <button type="button" class="testi-player__close" data-testi-close aria-label="Close video">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <div class="testi-player__stage" data-testi-stage></div>
+</dialog>
+
+<script>
+  (() => {
+    /* one init per section element (the theme editor re-runs this script on shopify:section:load) */
+    const section = document.currentScript.closest('.shopify-section');
+    if (!section || section.dataset.testiPlayerInit) return;
+    section.dataset.testiPlayerInit = '1';
+    const dialog = section.querySelector('[data-testi-player]');
+    const stage = section.querySelector('[data-testi-stage]');
+    if (!dialog || !stage || typeof dialog.showModal !== 'function') return;
+    const cards = [...section.querySelectorAll('[data-testi-open]')];
+    let opener = null;
+    const previews = () => cards.map((c) => c.querySelector('video')).filter(Boolean);
+    /* layout/theme.liquid restarts every video[autoplay] on the page's first click and when the tab comes
+       back, after this handler: pause again once that has run */
+    const pausePreviews = () => {
+      previews().forEach((v) => v.pause());
+      setTimeout(() => {
+        if (dialog.open) previews().forEach((v) => v.pause());
+      }, 0);
+    };
+
+    /* the play icon sits on the centre of the card's video (the card can be taller than its video) */
+    const placeIcon = (card) => {
+      const video = card.querySelector('video');
+      const icon = card.querySelector('.testi-play');
+      if (!video || !icon) return;
+      icon.style.left = `${video.offsetLeft + video.offsetWidth / 2}px`;
+      icon.style.top = `${video.offsetTop + video.offsetHeight / 2}px`;
+    };
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(() => cards.forEach(placeIcon)) : null;
+    cards.forEach((card) => {
+      placeIcon(card);
+      observer?.observe(card);
+      const video = card.querySelector('video');
+      if (video) observer?.observe(video);
+    });
+
+    const open = (card) => {
+      const preview = card.querySelector('video');
+      if (!preview || dialog.open) return;
+      opener = card;
+      const player = document.createElement('video');
+      player.className = 'testi-player__video';
+      player.controls = true;
+      player.playsInline = true;
+      player.setAttribute('playsinline', '');
+      player.preload = 'auto';
+      if (preview.poster) player.poster = preview.poster;
+      /* the same sources as the card, in the same order (Shopify: HLS first, then MP4) */
+      const sources = preview.querySelectorAll('source');
+      if (sources.length) sources.forEach((s) => player.appendChild(s.cloneNode()));
+      else player.src = preview.currentSrc || preview.src;
+      stage.replaceChildren(player);
+      /* pause the small previews while the player is open (all of them: one that hasn't started yet
+         would otherwise autoplay behind the player) */
+      pausePreviews();
+      document.documentElement.classList.add('testi-player-open');
+      dialog.showModal();
+      /* play inside the click / key handler, so phones allow sound (a new element starts at 0) */
+      player.muted = false;
+      player.play().catch(() => {});
+    };
+
+    /* stop and unload the video (no sound left), unlock the page, resume the previews, focus the card.
+       Runs right away on every close (the dialog's close event can come about a second later);
+       safe to run twice. */
+    const cleanup = () => {
+      if (!opener) return;
+      stage.querySelectorAll('video').forEach((v) => {
+        v.pause();
+        v.removeAttribute('src');
+        v.querySelectorAll('source').forEach((s) => s.remove());
+        v.load();
+      });
+      stage.replaceChildren();
+      document.documentElement.classList.remove('testi-player-open');
+      /* the previews are muted autoplay loops: start them again */
+      previews().forEach((v) => {
+        if (v.autoplay) v.play().catch(() => {});
+      });
+      const card = opener;
+      opener = null;
+      if (card.isConnected) card.focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (dialog.open) dialog.close();
+      cleanup();
+    };
+    /* Esc (and any other way the dialog closes). A late close event must not stop a player opened again
+       in the meantime, so only clean up while the dialog is really closed. */
+    const cleanupIfClosed = () => {
+      if (!dialog.open) cleanup();
+    };
+    dialog.addEventListener('cancel', () => setTimeout(cleanupIfClosed, 0));
+    dialog.addEventListener('close', cleanupIfClosed);
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => open(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open(card);
+        }
+      });
+    });
+    section.querySelector('[data-testi-close]')?.addEventListener('click', close);
+    /* a click on the dialog itself (not the video or the x) is a click on the backdrop */
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target === stage) close();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && dialog.open) pausePreviews();
+    });
+    document.addEventListener('shopify:section:unload', (e) => {
+      if (e.target === section) {
+        close();
+        observer?.disconnect();
+      }
+    });
+  })();
+</script>
 
 {%- stylesheet -%}
   .testimonials-wrapper {
@@ -136,6 +287,118 @@
         }
       }
     }
+  }
+
+  /* ---------- Tap to play ---------- */
+  .testimonials-carousel [data-testi-open] {
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .testimonials-carousel [data-testi-open]:focus-visible {
+    outline: 2px solid var(--text-color-dark, #1d1d1b);
+    outline-offset: 4px;
+  }
+  /* small play icon on the centre of the card's video (left / top set by the script) */
+  .testimonials-carousel .testi-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+  .testimonials-carousel .testi-play::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-style: solid;
+    border-width: 7px 0 7px 12px;
+    border-color: transparent transparent transparent #1d1d1b;
+    transform: translate(-35%, -50%);
+  }
+  @media (hover: hover) {
+    .testimonials-carousel [data-testi-open]:hover .testi-play {
+      background: #fff;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+  }
+
+  /* ---------- Player ---------- */
+  html.testi-player-open {
+    overflow: hidden;
+  }
+  .testi-player {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+  .testi-player[open] {
+    display: grid;
+    place-items: center;
+  }
+  .testi-player::backdrop {
+    background: rgb(0 0 0 / 0.85);
+  }
+  .testi-player__stage {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .testi-player__video {
+    display: block;
+    height: min(90svh, calc(92vw * 16 / 9));
+    width: auto;
+    max-width: 92vw;
+    max-height: 90svh;
+    aspect-ratio: 9 / 16;
+    object-fit: contain;
+    background: #000;
+    border-radius: calc(32 * var(--fu));
+  }
+  @media (max-width: 767px) {
+    .testi-player__video {
+      border-radius: calc(14.8 * var(--fu));
+    }
+  }
+  .testi-player__close {
+    position: absolute;
+    z-index: 1;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+    cursor: pointer;
+  }
+  .testi-player__close:hover,
+  .testi-player__close:focus-visible {
+    background: rgb(255 255 255 / 0.28);
+  }
+  .testi-player__close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
 {%- endstylesheet -%}
 
