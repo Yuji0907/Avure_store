@@ -43,11 +43,18 @@
                 aria-label="{{ video.alt | escape }}"
               {% endif %}
             >
+              {%- comment -%} MP4 first, HLS (.m3u8) last: desktop browsers can pick the m3u8 and stall {%- endcomment -%}
               {%- for source in video.sources -%}
-                <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                {%- if source.mime_type contains 'mp4' -%}
+                  <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                {%- endif -%}
+              {%- endfor -%}
+              {%- for source in video.sources -%}
+                {%- unless source.mime_type contains 'mp4' -%}
+                  <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                {%- endunless -%}
               {%- endfor -%}
             </video>
-            <span class="testi-play" aria-hidden="true"></span>
           </div>
         {%- endfor -%}
       {%- else -%}
@@ -71,7 +78,6 @@
                   controls: false,
                   class: 'testi-video'
               }}
-              <span class="testi-play" aria-hidden="true"></span>
             {%- endif -%}
           </div>
         {%- endfor -%}
@@ -115,21 +121,25 @@
       }, 0);
     };
 
-    /* the play icon sits on the centre of the card's video (the card can be taller than its video) */
-    const placeIcon = (card) => {
-      const video = card.querySelector('video');
-      const icon = card.querySelector('.testi-play');
-      if (!video || !icon) return;
-      icon.style.left = `${video.offsetLeft + video.offsetWidth / 2}px`;
-      icon.style.top = `${video.offsetTop + video.offsetHeight / 2}px`;
+    /* previews are muted autoplay loops and must play whenever the player is closed */
+    const playPreviews = () => {
+      if (dialog.open) return;
+      previews().forEach((v) => {
+        v.muted = true;
+        if (v.paused) v.play().catch(() => {});
+      });
     };
-    const observer = 'ResizeObserver' in window ? new ResizeObserver(() => cards.forEach(placeIcon)) : null;
-    cards.forEach((card) => {
-      placeIcon(card);
-      observer?.observe(card);
-      const video = card.querySelector('video');
-      if (video) observer?.observe(video);
+    previews().forEach((v) => {
+      v.addEventListener('canplay', playPreviews);
     });
+    /* start again when the section scrolls into view (browsers may pause off-screen autoplay videos) */
+    const inView = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) playPreviews();
+        })
+      : null;
+    inView?.observe(section);
+    playPreviews();
 
     const open = (card) => {
       const preview = card.querySelector('video');
@@ -142,9 +152,11 @@
       player.setAttribute('playsinline', '');
       player.preload = 'auto';
       if (preview.poster) player.poster = preview.poster;
-      /* the same sources as the card, in the same order (Shopify: HLS first, then MP4) */
-      const sources = preview.querySelectorAll('source');
-      if (sources.length) sources.forEach((s) => player.appendChild(s.cloneNode()));
+      /* the card's sources, MP4 first and HLS last (desktop browsers can pick the m3u8 and stall) */
+      const sources = [...preview.querySelectorAll('source')];
+      const isMp4 = (el) => (el.type || el.src || '').includes('mp4');
+      const ordered = [...sources.filter(isMp4), ...sources.filter((el) => !isMp4(el))];
+      if (ordered.length) ordered.forEach((el) => player.appendChild(el.cloneNode()));
       else player.src = preview.currentSrc || preview.src;
       stage.replaceChildren(player);
       /* pause the small previews while the player is open (all of them: one that hasn't started yet
@@ -170,13 +182,11 @@
       });
       stage.replaceChildren();
       document.documentElement.classList.remove('testi-player-open');
-      /* the previews are muted autoplay loops: start them again */
-      previews().forEach((v) => {
-        if (v.autoplay) v.play().catch(() => {});
-      });
       const card = opener;
       opener = null;
       if (card.isConnected) card.focus({ preventScroll: true });
+      /* the previews carry on from where they were, muted */
+      playPreviews();
     };
     const close = () => {
       if (dialog.open) dialog.close();
@@ -205,12 +215,14 @@
       if (e.target === dialog || e.target === stage) close();
     });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && dialog.open) pausePreviews();
+      if (document.hidden) return;
+      if (dialog.open) pausePreviews();
+      else playPreviews();
     });
     document.addEventListener('shopify:section:unload', (e) => {
       if (e.target === section) {
         close();
-        observer?.disconnect();
+        inView?.disconnect();
       }
     });
   })();
@@ -289,45 +301,14 @@
     }
   }
 
-  /* ---------- Tap to play ---------- */
+  /* ---------- Tap to play (the whole card opens the player; nothing drawn on the video) ---------- */
   .testimonials-carousel [data-testi-open] {
-    position: relative;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
   .testimonials-carousel [data-testi-open]:focus-visible {
     outline: 2px solid var(--text-color-dark, #1d1d1b);
     outline-offset: 4px;
-  }
-  /* small play icon on the centre of the card's video (left / top set by the script) */
-  .testimonials-carousel .testi-play {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.85);
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    transition: transform 0.2s ease, background-color 0.2s ease;
-  }
-  .testimonials-carousel .testi-play::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    border-style: solid;
-    border-width: 7px 0 7px 12px;
-    border-color: transparent transparent transparent #1d1d1b;
-    transform: translate(-35%, -50%);
-  }
-  @media (hover: hover) {
-    .testimonials-carousel [data-testi-open]:hover .testi-play {
-      background: #fff;
-      transform: translate(-50%, -50%) scale(1.08);
-    }
   }
 
   /* ---------- Player ---------- */
