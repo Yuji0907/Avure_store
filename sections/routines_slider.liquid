@@ -1,4 +1,6 @@
 {%- assign collection = collections['routines-duos'] -%}
+{%- comment -%} A store without a "routines-duos" collection uses its "duos" collection. {%- endcomment -%}
+{%- if collection.products.size == 0 -%}{%- assign collection = collections['duos'] -%}{%- endif -%}
 
 <section class="routines-slider" id="RoutinesSlider-{{ section.id }}">
   <div class="routines-slider__content">
@@ -16,7 +18,11 @@
         {% comment %} <pre>{{product |json  }}</pre> {% endcomment %}
         <a class="routin-product__card" href="{{ product.url }}">
           <div class="product-image__container">
-            {{ product.featured_image | image_url: width: 500 | image_tag: class: 'product-image' }}
+            {%- if product.featured_image != blank -%}
+              {{ product.featured_image | image_url: width: 500 | image_tag: class: 'product-image' }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'product-image product-image--placeholder' }}
+            {%- endif -%}
             {%- unless product.available -%}
               <span class="avure-soldout">Sold out</span>
             {%- endunless -%}

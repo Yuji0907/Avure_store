@@ -10,7 +10,11 @@
       </div>
     </div>
 
-    {{ product.featured_image | image_url: width: 500 | image_tag: class: 'routines-card-image', alt: product.title }}
+    {%- if product.featured_image != blank -%}
+      {{ product.featured_image | image_url: width: 500 | image_tag: class: 'routines-card-image', alt: product.title }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'routines-card-image routines-card-image--placeholder' }}
+    {%- endif -%}
     {%- unless product.available -%}
       <span class="avure-soldout">Sold out</span>
     {%- endunless -%}

@@ -1,15 +1,28 @@
 
 {% assign all_products = collections['all'].products %}
 
-<ul class="product-slider_container">
+{%- comment -%}
+  Products whose custom.variant_badge contains "Best Sellers". A store without those badges falls back to
+  its "best-sellers" collection, so the row is never empty.
+{%- endcomment -%}
+{%- capture best_cards -%}
     {% for product in all_products %}
         {% assign badge = product.metafields.custom.variant_badge.value %}
         {% if badge contains  "Best Sellers" %}
             {%- render 'product-card', product: product, badge_override: 'Best Sellers' -%}
         {% endif %}
-
     {% endfor %}
+{%- endcapture -%}
+{%- if best_cards == blank -%}
+  {%- capture best_cards -%}
+    {%- for product in collections['best-sellers'].products limit: 12 -%}
+      {%- render 'product-card', product: product, badge_override: 'Best Sellers' -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+{%- endif -%}
 
+<ul class="product-slider_container">
+    {{ best_cards }}
 </ul>
 
 {%- stylesheet -%}

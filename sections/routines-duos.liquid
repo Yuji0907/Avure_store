@@ -20,6 +20,8 @@
   </div>
 
   {% assign routines_collection = collections['routines-duos'] %}
+  {%- comment -%} A store without a "routines-duos" collection uses its "duos" collection. {%- endcomment -%}
+  {%- if routines_collection.products.size == 0 -%}{%- assign routines_collection = collections['duos'] -%}{%- endif -%}
   {% if routines_collection != blank and routines_collection.products.size > 0 %}
     <ul class="routines-duos__products" role="list">
       {% for product in routines_collection.products %}

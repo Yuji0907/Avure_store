@@ -18,3 +18,5 @@ release
 
 # Client originals (410 MB): kept locally, never committed
 _reference/client-assets/
+
+_reference/export/

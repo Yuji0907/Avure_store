@@ -287,7 +287,7 @@
           {{ catalog_id | json }}: {
             "variantId": {{ mapped_variant.id | json }},
             "title": {{ mapped.title | json }},
-            "image": {{ mapped.featured_image | image_url: width: 240 | json }},
+            "image": {% if mapped.featured_image != blank %}{{ mapped.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
             "url": {{ mapped.url | json }},
             "price": {{ mapped_variant.price | json }},
             "available": {{ mapped_variant.available | json }}
