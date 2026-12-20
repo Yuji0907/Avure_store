@@ -1,0 +1,82 @@
+{%- comment -%}
+  Default page (templates/page.json): any page without its own Avure template, e.g. pages created in
+  the store for another theme. Same header style as the other Avure pages: breadcrumb, dot + title,
+  then the page content from the admin.
+{%- endcomment -%}
+<section class="main-page">
+  <div class="main-page__header">
+    {%- render 'breadcrumb', title: page.title -%}
+    <h1 class="_title main-page__title">
+      <span class="title-dot"></span>
+      {{ page.title | escape }}
+    </h1>
+  </div>
+  {%- if page.content != blank -%}
+    <div class="main-page__content rte">
+      {{ page.content }}
+    </div>
+  {%- endif -%}
+</section>
+
+{%- stylesheet -%}
+  .main-page {
+    width: 90%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding-block: calc(64 * var(--fu)) calc(96 * var(--fu));
+    font-family: var(--text-font-primary);
+    color: var(--text-color-dark, #1d1d1b);
+  }
+  .main-page__header {
+    display: flex;
+    flex-direction: column;
+    gap: calc(24 * var(--fu));
+    margin-bottom: calc(48 * var(--fu));
+  }
+  .main-page__title {
+    display: flex;
+    align-items: center;
+    gap: calc(16 * var(--fu));
+    font-size: var(--text-h1, calc(64 * var(--fu)));
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .main-page__content {
+    max-width: 820px;
+    font-size: var(--text-p, calc(26 * var(--fu)));
+    line-height: 1.6;
+  }
+  .main-page__content > * + * {
+    margin-top: 1em;
+  }
+  .main-page__content h2,
+  .main-page__content h3 {
+    line-height: 1.2;
+    margin-top: 1.6em;
+  }
+  .main-page__content img,
+  .main-page__content iframe,
+  .main-page__content video {
+    max-width: 100%;
+    height: auto;
+  }
+  .main-page__content a {
+    text-decoration: underline;
+  }
+  .main-page__content ul,
+  .main-page__content ol {
+    padding-left: 1.2em;
+  }
+  @media (min-width: 768px) {
+    .main-page__title { font-size: 40px; }
+    .main-page__content { font-size: 15px; }
+  }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Page",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

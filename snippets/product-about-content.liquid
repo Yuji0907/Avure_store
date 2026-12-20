@@ -3,14 +3,37 @@
   so it sits in the same (sticky) column as the product info on desktop.
 {%- endcomment -%}
 
-{% assign product_lable = product.metafields.custom.product_name %}
-{% assign product_tagline = product.metafields.custom.product_tagline %}
-{% assign product_features = product.metafields.custom.product_features.value %}
-{% assign product_benefits = product.metafields.custom.product_benefits.value %}
-{% assign how_to_use = product.metafields.custom.how_to_use.value %}
-{% assign is_it_for_you = product.metafields.custom.is_it_for_you.value %}
+{%- liquid
+  assign product_lable = product.metafields.custom.product_name.value | default: product.title
+  assign product_tagline = product.metafields.custom.product_tagline.value | default: product.metafields.custom.product_title_sub_info_product_.value
+  assign product_features = product.metafields.custom.product_features.value
+  assign product_benefits = product.metafields.custom.product_benefits.value
+  assign how_to_use = product.metafields.custom.how_to_use.value
+  assign is_it_for_you = product.metafields.custom.is_it_for_you.value
 
-
+  comment
+    Stores that keep this info in rich-text fields (e.g. "Bienfaits Produit", "Comment l'utiliser", "FAQs",
+    a rich-text "Ingredients") are used when the Avure fields are empty. Rows with no content are not shown.
+  endcomment
+  if product_benefits == blank and product.metafields.custom.bienfaits_produit != blank
+    assign product_benefits = product.metafields.custom.bienfaits_produit | metafield_tag
+  endif
+  if how_to_use == blank and product.metafields.custom.comment_l_utiliser != blank
+    assign how_to_use = product.metafields.custom.comment_l_utiliser | metafield_tag
+  endif
+  assign ingredients_text = blank
+  if product.metafields.custom.ingredients.type == 'rich_text_field'
+    assign ingredients_text = product.metafields.custom.ingredients | metafield_tag
+  endif
+  assign faqs_text = blank
+  if product.metafields.custom.faqs.type == 'rich_text_field'
+    assign faqs_text = product.metafields.custom.faqs | metafield_tag
+  endif
+  assign uses_fallback = false
+  if product.metafields.custom.product_benefits == blank and product.metafields.custom.how_to_use == blank and product.metafields.custom.is_it_for_you == blank
+    assign uses_fallback = true
+  endif
+-%}
 <div class="product-about_wrapper">
     <div class="product-about-main_container">
 
@@ -34,9 +57,23 @@
 
 
         <div class="accordings_container">
-            {%- render 'accordion', title: "Benefits", items: product_benefits, open: true -%}
-            {%- render 'accordion',title:"How to use",items:how_to_use -%}
-            {%- render 'accordion',title:"is it for you?",items:is_it_for_you,last:true -%}
+            {%- if uses_fallback -%}
+              {%- comment -%} rich-text store: only the rows that have content, last one closes the list {%- endcomment -%}
+              {%- capture rows -%}{% if product_benefits != blank %}b,{% endif %}{% if how_to_use != blank %}h,{% endif %}{% if ingredients_text != blank %}i,{% endif %}{% if faqs_text != blank %}f,{% endif %}{%- endcapture -%}
+              {%- assign rows = rows | split: ',' -%}
+              {%- for r in rows -%}
+                {%- case r -%}
+                  {%- when 'b' -%}{%- render 'accordion', title: "Benefits", items: product_benefits, open: forloop.first, last: forloop.last -%}
+                  {%- when 'h' -%}{%- render 'accordion', title: "How to use", items: how_to_use, open: forloop.first, last: forloop.last -%}
+                  {%- when 'i' -%}{%- render 'accordion', title: "Ingredients", items: ingredients_text, open: forloop.first, last: forloop.last -%}
+                  {%- when 'f' -%}{%- render 'accordion', title: "FAQ", items: faqs_text, open: forloop.first, last: forloop.last -%}
+                {%- endcase -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- render 'accordion', title: "Benefits", items: product_benefits, open: true -%}
+              {%- render 'accordion',title:"How to use",items:how_to_use -%}
+              {%- render 'accordion',title:"is it for you?",items:is_it_for_you,last:true -%}
+            {%- endif -%}
         </div>
 
 

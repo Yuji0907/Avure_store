@@ -28,7 +28,7 @@
             {%- endunless -%}
           </div>
 
-          {%- assign rating = product.metafields.custom.rating.value.rating | times: 1 -%}
+          {%- assign rating = product.metafields.custom.rating.value.rating | default: product.metafields.reviews.rating.value.rating | times: 1 -%}
           <div class="routin-details__container">
             <div class="row-flex__group">
               <h1>{{ product.title }}</h1>

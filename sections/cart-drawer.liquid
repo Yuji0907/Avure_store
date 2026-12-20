@@ -57,10 +57,11 @@
             {%- unless item.product.has_only_default_variant -%}
               <div class="cart-drawer__variants" role="group" aria-label="Size">
                 {%- for variant in item.product.variants -%}
-                  {%- assign variant_label = variant.title -%}
-                  {%- unless variant_label contains 'ml' -%}
+                  {%- assign variant_label = variant.title | strip -%}
+                  {%- assign variant_number = variant_label | remove: ' ' | times: 1 | append: '' -%}
+                  {%- if variant_number == variant_label -%}
                     {%- assign variant_label = variant_label | append: ' ml' -%}
-                  {%- endunless -%}
+                  {%- endif -%}
                   <button
                     type="button"
                     class="cart-drawer__variant{% if variant.id == item.variant_id %} is-selected{% endif %}"

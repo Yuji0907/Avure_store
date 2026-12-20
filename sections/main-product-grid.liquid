@@ -1,11 +1,21 @@
 {% render 'section-typography', section_id: section.id, section_settings: section.settings %}
+{%- assign single_collection = false -%}
+{%- if collection.handle != blank and collection.handle != 'all' and template.name == 'collection' -%}
+  {%- assign single_collection = true -%}
+{%- endif -%}
+{%- assign page_heading = section.settings.heading -%}
+{%- assign page_text = section.settings.description -%}
+{%- if single_collection -%}
+  {%- assign page_heading = collection.title -%}
+  {%- assign page_text = collection.description | strip_html | strip -%}
+{%- endif -%}
 <section class="all-collections ">
   <div class="all-collections__header">
-    {%- render 'breadcrumb', title: section.settings.heading -%}
+    {%- render 'breadcrumb', title: page_heading -%}
     <h1 class="  _title all-collections__title">
       <span class="title-dot"></span>
       <span>
-        {{ section.settings.heading | escape }}
+        {{ page_heading | escape }}
       </span>
     </h1>
     <h2>
@@ -16,41 +26,112 @@
         <span>{{ sub_heading }}</span>
       {%- endif -%}
     </h2>
-    <p>{{ section.settings.description | escape }}</p>
+    {%- if page_text != blank -%}<p>{{ page_text | escape }}</p>{%- endif -%}
   </div>
 
   {%- comment -%}
-    Steps in routine order. Each entry matches a collection by handle, or by its handleized title.
-    The step number is the position in this list, so it stays the same when a step is skipped.
-    Steps with no products are not shown.
+    Which products are shown:
+    - a collection page (/collections/serums): that collection's products, in one grid.
+    - /collections/all, /collections and /products: grouped by routine step. The steps are the
+      collections picked in "Step collections"; when none are picked, the collections whose handle
+      (or handleized title) is cleanse, exfoliate, treat, hydrate, protect. The step number is the
+      position in that list. Products not in any step come last under "Other products", so every
+      product of the store has a card. No step at all: one grid with every product.
   {%- endcomment -%}
-  {%- assign step_order = 'cleanse,exfoliate,treat,hydrate,protect' | split: ',' -%}
-  {%- for step in step_order -%}
-    {%- assign step_collection = collections[step] -%}
-    {%- if step_collection.id == blank -%}
-      {%- for candidate in collections -%}
-        {%- assign candidate_handle = candidate.title | handleize -%}
-        {%- if candidate_handle == step -%}
-          {%- assign step_collection = candidate -%}
-          {%- break -%}
+  {%- if single_collection -%}
+    {%- paginate collection.products by 48 -%}
+      <div class="all-collections__collection">
+        {%- if collection.products.size > 0 -%}
+          <ul class="all-collections__products" role="list">
+            {%- for product in collection.products -%}
+              {%- render 'product-card', product: product -%}
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <p class="all-collections__empty">{{ section.settings.empty_text | escape }}</p>
+        {%- endif -%}
+        {%- if paginate.pages > 1 -%}
+          <nav class="all-collections__pagination" aria-label="Pagination">
+            {{- paginate | default_pagination: next: '&rarr;', previous: '&larr;' -}}
+          </nav>
+        {%- endif -%}
+      </div>
+    {%- endpaginate -%}
+  {%- else -%}
+    {%- assign shown_ids = ',' -%}
+    {%- assign step_number = 0 -%}
+
+    {%- if section.settings.step_collections != blank -%}
+      {%- for step_collection in section.settings.step_collections -%}
+        {%- if step_collection.products.size > 0 -%}
+          {%- assign step_number = step_number | plus: 1 -%}
+          <div class="all-collections__collection">
+            <h2 class="collection__title">
+              <a href="{{ step_collection.url }}">
+                {{- step_number | prepend: '0' | slice: -2, 2 }}. {{ step_collection.title | upcase | escape -}}
+              </a>
+            </h2>
+            <ul class="all-collections__products" role="list">
+              {%- for product in step_collection.products limit: 48 -%}
+                {%- assign shown_ids = shown_ids | append: product.id | append: ',' -%}
+                {%- render 'product-card', product: product -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- assign step_order = 'cleanse,exfoliate,treat,hydrate,protect' | split: ',' -%}
+      {%- for step in step_order -%}
+        {%- assign step_collection = collections[step] -%}
+        {%- if step_collection.id == blank -%}
+          {%- for candidate in collections -%}
+            {%- assign candidate_handle = candidate.title | handleize -%}
+            {%- if candidate_handle == step -%}
+              {%- assign step_collection = candidate -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if step_collection.id != blank and step_collection.products.size > 0 -%}
+          {%- assign step_number = forloop.index -%}
+          <div class="all-collections__collection">
+            <h2 class="collection__title">
+              <a href="{{ step_collection.url }}">
+                {{- forloop.index | prepend: '0' | slice: -2, 2 }}. {{ step_collection.title | upcase | escape -}}
+              </a>
+            </h2>
+            <ul class="all-collections__products" role="list">
+              {%- for product in step_collection.products limit: 48 -%}
+                {%- assign shown_ids = shown_ids | append: product.id | append: ',' -%}
+                {%- render 'product-card', product: product -%}
+              {%- endfor -%}
+            </ul>
+          </div>
         {%- endif -%}
       {%- endfor -%}
     {%- endif -%}
-    {%- if step_collection.id != blank and step_collection.products.size > 0 -%}
+
+    {%- comment -%} every product not shown in a step above {%- endcomment -%}
+    {%- capture other_cards -%}
+      {%- for product in collections.all.products limit: 250 -%}
+        {%- assign id_key = product.id | prepend: ',' | append: ',' -%}
+        {%- unless shown_ids contains id_key -%}
+          {%- render 'product-card', product: product -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if other_cards != blank -%}
       <div class="all-collections__collection">
-        <h2 class="collection__title">
-          <a href="{{ step_collection.url }}">
-            {{- forloop.index | prepend: '0' | slice: -2, 2 }}. {{ step_collection.title | upcase | escape -}}
-          </a>
-        </h2>
+        {%- if step_number > 0 -%}
+          <h2 class="collection__title">{{ section.settings.other_heading | upcase | escape }}</h2>
+        {%- endif -%}
         <ul class="all-collections__products" role="list">
-          {%- for product in step_collection.products -%}
-            {%- render 'product-card', product: product -%}
-          {%- endfor -%}
+          {{ other_cards }}
         </ul>
       </div>
     {%- endif -%}
-  {%- endfor -%}
+  {%- endif -%}
 </section>
 
 {%- stylesheet -%}
@@ -102,6 +183,25 @@
   .all-collections__collection {
     width: 100%;
   }
+  .all-collections__empty {
+    font-family: var(--text-font-secondary);
+    color: var(--text-color-muted);
+  }
+  .all-collections__pagination {
+    margin-top: calc(48 * var(--fu));
+    display: flex;
+    justify-content: center;
+    gap: 0.75em;
+    font-family: var(--text-font-primary);
+  }
+  .all-collections__pagination .page,
+  .all-collections__pagination .next,
+  .all-collections__pagination .prev {
+    padding: 0.4em 0.7em;
+  }
+  .all-collections__pagination .current {
+    font-weight: 700;
+  }
   .all-collections__products {
     --cols-mobile: 2;
     width: 100%;
@@ -135,6 +235,25 @@
       "id": "description",
       "label": "Description",
       "default": "Every Avure product, in the order you'd use it. You don't need them all: start with one step and add more when you want to."
+    },
+    {
+      "type": "collection_list",
+      "id": "step_collections",
+      "label": "Step collections",
+      "info": "All products page: one group per collection, in this order (01, 02...). Empty: the collections with the handle cleanse, exfoliate, treat, hydrate, protect. Products in no group are listed last.",
+      "limit": 8
+    },
+    {
+      "type": "text",
+      "id": "other_heading",
+      "label": "Heading of the last group",
+      "default": "Other products"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty collection text",
+      "default": "No products in this collection yet."
     }
   ]
 }

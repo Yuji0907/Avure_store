@@ -11,8 +11,26 @@
 <li class="product-card_container">
   <div class="product-image_container">
     <a href="{{ product.url }}" class="product-image_link" aria-label="{{ product.title | escape }}">
-      {%- if product.featured_image != blank -%}
-        {{ product.featured_image | image_url: width: 500 | image_tag: class: 'product-image', alt: product.title }}
+      {%- comment -%}
+        Card photos. Front: the file "card-front-<product handle>.jpg" from Content > Files when it
+        exists, else the product's first photo. Back (shown on hover, mouse only): "card-back-<handle>.jpg",
+        else the product's second photo.
+      {%- endcomment -%}
+      {%- assign card_front_name = 'card-front-' | append: product.handle | append: '.jpg' -%}
+      {%- assign card_back_name = 'card-back-' | append: product.handle | append: '.jpg' -%}
+      {%- assign front_image = images[card_front_name] -%}
+      {%- if front_image == blank -%}
+        {%- assign front_image = product.featured_image -%}
+      {%- endif -%}
+      {%- assign back_image = images[card_back_name] -%}
+      {%- if back_image == blank -%}
+        {%- assign back_image = product.images[1] -%}
+      {%- endif -%}
+      {%- if front_image != blank -%}
+        {{ front_image | image_url: width: 600 | image_tag: class: 'product-image', alt: product.title, loading: 'lazy', widths: '300, 450, 600', sizes: '(min-width: 990px) 25vw, 50vw' }}
+        {%- if back_image != blank -%}
+          {{ back_image | image_url: width: 600 | image_tag: class: 'product-image product-image--back', alt: '', loading: 'lazy', widths: '300, 450, 600', sizes: '(min-width: 990px) 25vw, 50vw', aria-hidden: 'true' }}
+        {%- endif -%}
       {%- else -%}
         {{ 'product-1' | placeholder_svg_tag: 'product-image product-image--placeholder' }}
       {%- endif -%}
@@ -144,9 +162,28 @@
       aspect-ratio: 2/3;
 
       .product-image_link {
+        position: relative;
         display: block;
         width: 100%;
         height: 100%;
+        overflow: hidden;
+      }
+
+      /* second photo on top of the first, faded in on hover (devices with a mouse) or keyboard focus */
+      .product-image--back {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+      }
+      @media (hover: hover) {
+        .product-image_link:hover .product-image--back {
+          opacity: 1;
+        }
+      }
+      .product-image_link:focus-visible .product-image--back {
+        opacity: 1;
       }
 
       .product-image {

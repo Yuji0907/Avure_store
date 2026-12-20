@@ -14,7 +14,10 @@
           checked
         {% endif %}
       >
-      <span class="radio-custom">{{ item.title }} ml</span>
+      {%- comment -%} "30" -> "30 ml"; a title that already has a unit or a word ("30 ml", "Kit") stays as it is {%- endcomment -%}
+      {%- assign size_title = item.title | strip -%}
+      {%- assign size_number = size_title | remove: ' ' | times: 1 | append: '' -%}
+      <span class="radio-custom">{{ size_title }}{% if size_number == size_title %} ml{% endif %}</span>
     </label>
   {% endfor %}
 </div>

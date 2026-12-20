@@ -10,6 +10,88 @@
     <h1>Your bag ({{ cart.item_count }})</h1>
   </header>
 
+  {%- if cart.item_count == 0 -%}
+    <div class="checkout-summary checkout-summary--empty">
+      <p>{{ section.settings.empty_text | escape }}</p>
+      <a class="avure-button" href="{{ routes.all_products_collection_url }}">{{ section.settings.empty_button | escape }}</a>
+    </div>
+  {%- else -%}
+  {%- comment -%}
+    Order preview: what is in the bag, the delivery to the chosen wilaya / commune and its price, and the
+    total. The delivery price comes from the store's own shipping rates for Algeria
+    (Settings > Shipping and delivery), the same rates Shopify's checkout charges on the next step.
+  {%- endcomment -%}
+  <aside
+    class="checkout-summary"
+    data-checkout-summary
+    data-total="{{ cart.total_price }}"
+    data-money-format="{{ shop.money_format | strip_html | escape }}"
+    aria-label="Order summary"
+  >
+    <div class="checkout-summary__head">
+      <h2>{{ section.settings.summary_heading | escape }}</h2>
+      <a href="{{ routes.root_url }}?cart=open" class="checkout-summary__edit">{{ section.settings.edit_label | escape }}</a>
+    </div>
+
+    <ul class="checkout-summary__items" role="list">
+      {%- for item in cart.items -%}
+        <li class="checkout-summary__item">
+          <div class="checkout-summary__media">
+            {%- if item.image != blank -%}
+              {{ item.image | image_url: width: 160 | image_tag: alt: item.product.title, loading: 'lazy', width: 80, height: 80 }}
+            {%- endif -%}
+            <span class="checkout-summary__qty" aria-label="Quantity">{{ item.quantity }}</span>
+          </div>
+          <div class="checkout-summary__info">
+            <p class="checkout-summary__name">{{ item.product.title | escape }}</p>
+            {%- unless item.product.has_only_default_variant -%}
+              {%- assign size_title = item.variant.title | strip -%}
+              {%- assign size_number = size_title | remove: ' ' | times: 1 | append: '' -%}
+              <p class="checkout-summary__variant">{{ size_title }}{% if size_number == size_title %} ml{% endif %}</p>
+            {%- endunless -%}
+            <p class="checkout-summary__variant">{{ item.quantity }} × {{ item.final_price | money }}</p>
+            {%- for discount in item.line_level_discount_allocations -%}
+              <p class="checkout-summary__discount">{{ discount.discount_application.title | escape }} (-{{ discount.amount | money }})</p>
+            {%- endfor -%}
+          </div>
+          <p class="checkout-summary__price">
+            {%- if item.original_line_price > item.final_line_price -%}
+              <s>{{ item.original_line_price | money }}</s>
+            {%- endif -%}
+            <span>{{ item.final_line_price | money }}</span>
+          </p>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    <dl class="checkout-summary__totals">
+      <div>
+        <dt>Subtotal</dt>
+        <dd>{{ cart.items_subtotal_price | money }}</dd>
+      </div>
+      {%- for discount in cart.cart_level_discount_applications -%}
+        <div class="checkout-summary__discount">
+          <dt>{{ discount.title | escape }}</dt>
+          <dd>-{{ discount.total_allocated_amount | money }}</dd>
+        </div>
+      {%- endfor -%}
+      <div>
+        <dt>Delivery <small class="checkout-summary__from" data-summary-from hidden>(from)</small></dt>
+        <dd data-summary-shipping>{{ section.settings.shipping_pending | escape }}</dd>
+      </div>
+      <div class="checkout-summary__ship-to" data-summary-ship-to hidden>
+        <dt>Deliver to</dt>
+        <dd data-summary-ship-to-text></dd>
+      </div>
+      <div class="checkout-summary__rates" data-summary-rates hidden></div>
+      <div class="checkout-summary__total">
+        <dt>Total</dt>
+        <dd data-summary-total>{{ cart.total_price | money }}</dd>
+      </div>
+    </dl>
+    <p class="checkout-summary__note" data-summary-note>{{ section.settings.summary_note | escape }}</p>
+  </aside>
+
   <form
     class="checkout-info__form"
     data-checkout-info
@@ -112,6 +194,7 @@
 
     <button class="avure-button" type="submit">{{ section.settings.button_label | escape }}</button>
   </form>
+  {%- endif -%}
 </section>
 
 {%- stylesheet -%}
@@ -210,6 +293,188 @@
     outline-offset: 2px;
   }
 
+  /* order preview */
+  .checkout-summary {
+    display: grid;
+    gap: calc(28 * var(--fu));
+    margin-bottom: calc(48 * var(--fu));
+    padding: calc(32 * var(--fu));
+    border: 1px solid #0b0b0a;
+    font-family: var(--text-font-primary);
+    color: #0b0b0a;
+  }
+  .checkout-summary--empty {
+    justify-items: center;
+    text-align: center;
+    font-size: calc(32 * var(--fu));
+  }
+  .checkout-summary__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .checkout-summary__head h2 {
+    margin: 0;
+    font-size: calc(38 * var(--fu));
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .checkout-summary__edit {
+    font-size: calc(26 * var(--fu));
+    color: #545451;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .checkout-summary__items {
+    display: grid;
+    gap: calc(24 * var(--fu));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .checkout-summary__item {
+    display: grid;
+    grid-template-columns: calc(120 * var(--fu)) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(24 * var(--fu));
+  }
+  .checkout-summary__media {
+    position: relative;
+    width: calc(120 * var(--fu));
+    aspect-ratio: 1;
+    background: #e6e6e5;
+  }
+  .checkout-summary__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .checkout-summary__qty {
+    position: absolute;
+    top: calc(-14 * var(--fu));
+    right: calc(-14 * var(--fu));
+    min-width: calc(40 * var(--fu));
+    height: calc(40 * var(--fu));
+    padding: 0 calc(10 * var(--fu));
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: #0b0b0a;
+    color: #f9faf9;
+    font-size: calc(22 * var(--fu));
+    font-weight: 600;
+    line-height: 1;
+  }
+  .checkout-summary__info p {
+    margin: 0;
+  }
+  .checkout-summary__name {
+    font-size: calc(28 * var(--fu));
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .checkout-summary__variant,
+  .checkout-summary__note {
+    font-size: calc(24 * var(--fu));
+    color: #545451;
+    line-height: 1.4;
+  }
+  .checkout-summary__note {
+    margin: 0;
+  }
+  .checkout-summary__discount {
+    font-size: calc(24 * var(--fu));
+    color: #1f7a3a;
+  }
+  .checkout-summary__price {
+    margin: 0;
+    display: grid;
+    justify-items: end;
+    font-size: calc(28 * var(--fu));
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .checkout-summary__price s {
+    font-size: calc(22 * var(--fu));
+    font-weight: 400;
+    color: #545451;
+  }
+  .checkout-summary__totals {
+    display: grid;
+    gap: calc(16 * var(--fu));
+    margin: 0;
+    padding-top: calc(24 * var(--fu));
+    border-top: 1px solid #d4d4d1;
+  }
+  .checkout-summary__totals > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: calc(28 * var(--fu));
+  }
+  .checkout-summary__totals > div[hidden] {
+    display: none;
+  }
+  .checkout-summary__totals dt {
+    color: #545451;
+  }
+  .checkout-summary__totals dd {
+    margin: 0;
+    text-align: right;
+  }
+  .checkout-summary__ship-to dd {
+    max-width: 65%;
+  }
+  .checkout-summary__rates {
+    display: grid !important;
+    gap: calc(8 * var(--fu));
+    font-size: calc(24 * var(--fu)) !important;
+    color: #545451;
+  }
+  .checkout-summary__rates[hidden] {
+    display: none !important;
+  }
+  .checkout-summary__rate {
+    display: grid;
+    gap: calc(4 * var(--fu));
+    padding: calc(14 * var(--fu)) calc(18 * var(--fu));
+    background: #efefed;
+  }
+  .checkout-summary__rate > span {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #0b0b0a;
+    font-weight: 600;
+  }
+  .checkout-summary__rate small {
+    font-size: calc(22 * var(--fu));
+    line-height: 1.4;
+  }
+  .checkout-summary__total {
+    padding-top: calc(16 * var(--fu));
+    border-top: 1px solid #d4d4d1;
+  }
+  .checkout-summary__total dt,
+  .checkout-summary__total dd {
+    color: #0b0b0a;
+    font-size: calc(34 * var(--fu));
+    font-weight: 700;
+  }
+
+  /* long lists (58 wilayas, up to 60 communes): scroll inside the box */
+  .checkout-info .combo-dropdown {
+    max-height: min(50vh, 420px);
+    overflow-y: auto;
+    border: 1px solid #0b0b0a;
+    border-top: 0;
+    background: #f9faf9;
+  }
+
   .checkout-info .avure-button:disabled {
     opacity: 0.5;
     cursor: wait;
@@ -243,9 +508,99 @@
       String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const toOptions = (names) => names.map((name) => `<div class="combo-option">${escapeHtml(name)}</div>`).join('');
 
-    // Commune is free text with suggestions: the commune list in algeria.json is not complete yet.
+    // Commune: pick from the list of the chosen wilaya, or type to filter it (a name that is not in the
+    // list is accepted too)
     commune.readOnly = false;
     commune.setAttribute('autocomplete', 'address-level2');
+
+    // ---- order preview: delivery to the chosen place, its price and the total
+    const summary = document.querySelector('#CheckoutInfo-{{ section.id }} [data-checkout-summary]');
+    const moneyFormat = summary?.dataset.moneyFormat || '{' + '{amount}} DA';
+    const formatMoney = (cents) => {
+      const fmt = (n, decimals, thousands = ',', dec = '.') => {
+        const [i, f] = (n / 100).toFixed(decimals).split('.');
+        return i.replace(/\B(?=(\d{3})+(?!\d))/g, thousands) + (f ? dec + f : '');
+      };
+      return moneyFormat.replace(/\{\{\s*(\w+)\s*\}\}/, (m, key) => {
+        switch (key) {
+          case 'amount_no_decimals': return fmt(cents, 0);
+          case 'amount_with_comma_separator': return fmt(cents, 2, '.', ',');
+          case 'amount_no_decimals_with_comma_separator': return fmt(cents, 0, '.');
+          case 'amount_with_apostrophe_separator': return fmt(cents, 2, "'");
+          case 'amount_with_space_separator': return fmt(cents, 2, ' ', ',');
+          case 'amount_no_decimals_with_space_separator': return fmt(cents, 0, ' ');
+          default: return fmt(cents, 2);
+        }
+      });
+    };
+    const ratesCache = {};
+    const getRates = async () => {
+      if (ratesCache.all) return ratesCache.all;
+      const q = new URLSearchParams({
+        'shipping_address[country]': 'Algeria',
+        'shipping_address[zip]': '',
+        'shipping_address[province]': '',
+      });
+      const r = await fetch(`${window.Shopify.routes.root}cart/shipping_rates.json?${q}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (!r.ok) throw new Error('rates ' + r.status);
+      const data = await r.json();
+      ratesCache.all = (data.shipping_rates || []).map((rate) => ({
+        name: rate.presentment_name || rate.name,
+        cents: Math.round(parseFloat(rate.price) * 100),
+        days: Array.isArray(rate.delivery_days) ? rate.delivery_days.filter((d) => d != null) : [],
+        desc: rate.description || '',
+      }));
+      return ratesCache.all;
+    };
+    const daysText = (days) => {
+      if (!days.length) return '';
+      const [a, b] = [Math.min(...days), Math.max(...days)];
+      return a === b ? `${a} day${a > 1 ? 's' : ''}` : `${a}-${b} days`;
+    };
+    const updateSummary = async () => {
+      if (!summary) return;
+      const shipEl = summary.querySelector('[data-summary-shipping]');
+      const totalEl = summary.querySelector('[data-summary-total]');
+      const toRow = summary.querySelector('[data-summary-ship-to]');
+      const ratesEl = summary.querySelector('[data-summary-rates]');
+      const base = parseInt(summary.dataset.total, 10) || 0;
+      const place = [commune.value.trim(), wilaya.value.trim().replace(/^\d+\s*-\s*/, '')].filter(Boolean).join(', ');
+      toRow.hidden = !place;
+      summary.querySelector('[data-summary-ship-to-text]').textContent = place;
+      if (!wilaya.value) {
+        shipEl.textContent = {{ section.settings.shipping_pending | json }};
+        totalEl.textContent = formatMoney(base);
+        ratesEl.hidden = true;
+        summary.querySelector('[data-summary-from]').hidden = true;
+        return;
+      }
+      shipEl.textContent = '…';
+      try {
+        const rates = (await getRates()).sort((a, b) => a.cents - b.cents);
+        if (!rates.length) throw new Error('no rates');
+        const best = rates[0];
+        summary.querySelector('[data-summary-from]').hidden = !(rates.length > 1 && rates[rates.length - 1].cents > best.cents);
+        shipEl.textContent = best.cents === 0 ? {{ section.settings.free_label | json }} : formatMoney(best.cents);
+        totalEl.textContent = formatMoney(base + best.cents);
+        ratesEl.innerHTML = rates
+          .map((r) => {
+            const d = daysText(r.days);
+            return `<div class="checkout-summary__rate"><span><span>${escapeHtml(r.name)}${d ? ' · ' + escapeHtml(d) : ''}</span><span>${
+              r.cents === 0 ? escapeHtml({{ section.settings.free_label | json }}) : escapeHtml(formatMoney(r.cents))
+            }</span></span>${r.desc ? `<small>${escapeHtml(r.desc)}</small>` : ''}</div>`;
+          })
+          .join('');
+        ratesEl.hidden = false;
+      } catch (err) {
+        shipEl.textContent = {{ section.settings.shipping_next_step | json }};
+        totalEl.textContent = formatMoney(base);
+        ratesEl.hidden = true;
+      }
+    };
+    commune.addEventListener('change', updateSummary);
+    commune.addEventListener('input', updateSummary);
 
     const loadCommunes = () => {
       const communes = locations[wilaya.value.trim()] || [];
@@ -266,6 +621,7 @@
     wilaya.addEventListener('change', () => {
       commune.value = '';
       loadCommunes();
+      updateSummary();
     });
 
     const clear = (e) => e.target.closest('.field')?.classList.remove('is-invalid');
@@ -284,10 +640,14 @@
         f.closest('.field')?.classList.toggle('is-invalid', !ok);
         if (!ok && !firstBad) firstBad = f;
       });
-      // wilaya is a hidden input, so check it separately
+      // wilaya and commune are list inputs without "required", so check them separately
       if (!wilaya.value) {
         form.querySelector('[data-field="wilaya"]').classList.add('is-invalid');
         firstBad = firstBad || form.querySelector('[data-field="wilaya"]');
+      }
+      if (!commune.value.trim()) {
+        commune.closest('.field')?.classList.add('is-invalid');
+        firstBad = firstBad || commune.closest('.field');
       }
       if (firstBad) return firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
 
@@ -344,6 +704,15 @@
   "name": "Checkout info",
   "settings": [
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Validate the payment" },
+    { "type": "header", "content": "Order summary" },
+    { "type": "text", "id": "summary_heading", "label": "Heading", "default": "Your order" },
+    { "type": "text", "id": "edit_label", "label": "Edit link", "default": "Edit bag" },
+    { "type": "text", "id": "shipping_pending", "label": "Delivery, before a wilaya is chosen", "default": "Choose your wilaya" },
+    { "type": "text", "id": "shipping_next_step", "label": "Delivery, when no price is available", "default": "Calculated at the next step" },
+    { "type": "text", "id": "free_label", "label": "Free delivery label", "default": "Free" },
+    { "type": "text", "id": "summary_note", "label": "Note under the total", "default": "Delivery prices come from the store's shipping rates. You confirm the order and pay on the next step." },
+    { "type": "text", "id": "empty_text", "label": "Empty bag text", "default": "Your bag is empty." },
+    { "type": "text", "id": "empty_button", "label": "Empty bag button", "default": "Shop products" },
     {
       "type": "textarea",
       "id": "wilayas",

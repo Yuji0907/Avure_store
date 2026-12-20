@@ -3,7 +3,13 @@
 
 {%- assign ingredients = product.metafields.custom.ingredients.value -%}
 {%- assign ingredient_count = 0 -%}
-{%- for c in ingredients -%}{%- assign ingredient_count = ingredient_count | plus: 1 -%}{%- endfor -%}
+{%- comment -%}
+  Only real ingredient entries count (metaobjects with a name). A store whose custom.ingredients is
+  another type (rich text, plain text) renders nothing instead of empty "No image" cards.
+{%- endcomment -%}
+{%- if product.metafields.custom.ingredients.type contains 'metaobject' -%}
+  {%- for c in ingredients -%}{%- if c.ingredient_name != blank -%}{%- assign ingredient_count = ingredient_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- endif -%}
 
 {%- comment -%}
   Scroll-driven swipe (assets/scroll-swipe.js): while the section passes, it pins and the page scroll
@@ -32,7 +38,7 @@
             <div class="product-ingredients-carousel" data-scroll-swipe-viewport>
                 <div class="product-ingredients_track" data-scroll-swipe-track>
                     {% for c in ingredients %}
-                        {%- render 'product-ingredient', item: c -%}
+                        {%- if c.ingredient_name != blank -%}{%- render 'product-ingredient', item: c -%}{%- endif -%}
                     {% endfor %}
                 </div>
             </div>
