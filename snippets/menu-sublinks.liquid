@@ -10,9 +10,17 @@
       Fixed step order. Each entry matches a collection by handle, or by its handleized title.
     {%- endcomment -%}
     {%- assign step_order = 'cleanse,exfoliate,treat,hydrate,protect' | split: ',' -%}
+    {%- comment -%} Same position, other store naming (avureskincare.com): used when the first is missing {%- endcomment -%}
+    {%- assign step_alt = 'cleansers,exfoliants,serums,creme-hydratante,spf' | split: ',' -%}
     {%- assign step_number = 0 -%}
     {%- for step in step_order -%}
       {%- assign step_collection = collections[step] -%}
+      {%- if step_collection.id == blank or step_collection.products.size == 0 -%}
+        {%- assign alt_handle = step_alt[forloop.index0] -%}
+        {%- if collections[alt_handle].products.size > 0 -%}
+          {%- assign step_collection = collections[alt_handle] -%}
+        {%- endif -%}
+      {%- endif -%}
       {%- if step_collection.id == blank -%}
         {%- for candidate in collections -%}
           {%- assign candidate_handle = candidate.title | handleize -%}
@@ -36,12 +44,11 @@
     {%- endfor -%}
 
   {%- when 'routines-duos' -%}
+    {%- assign duo_collection = collections['routines-duos'] -%}
+    {%- if duo_collection.products.size == 0 -%}{%- assign duo_collection = collections['duos'] -%}{%- endif -%}
     {%- for collection in collections -%}
-      {%- unless collection.handle == 'frontpage'
-        or collection.handle == 'all'
-        or collection.title != 'routines-duos'
-      -%}
-        {% for product in collection.products %}
+      {%- if collection.handle == duo_collection.handle -%}
+        {% for product in collection.products limit: 12 %}
           {%- assign product_badge = product.metafields.custom.badge.value | strip -%}
           <li>
             <a class="main-links" href="{{ product.url }}">
@@ -50,7 +57,7 @@
             </a>
           </li>
         {% endfor %}
-      {%- endunless -%}
+      {%- endif -%}
     {%- endfor -%}
 
   {%- when 'by-concern' -%}

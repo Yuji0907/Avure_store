@@ -35,16 +35,37 @@
         The first DOM item is shown last and gets the bottom divider.
       {%- endcomment -%}
       {%- assign open_position = section.settings.open_item_index | default: 0 | times: 1 -%}
+      {%- comment -%}
+        Items = the "About avure" entries (Content > Metaobjects), then the "Item" blocks added to this
+        section in the theme editor, shown under them. Because of column-reverse the blocks are output
+        first, in reverse order. position = place on screen from the top (1 = first).
+      {%- endcomment -%}
+      {%- assign about_total = about_avure.size | plus: section.blocks.size -%}
+      {%- assign blocks_reversed = section.blocks | reverse -%}
+      {%- for block in blocks_reversed -%}
+        {%- assign position = about_total | minus: forloop.index0 -%}
+        {%- assign item_open = false -%}
+        {%- if position == open_position -%}{%- assign item_open = true -%}{%- endif -%}
+        {%- assign block_values = block.settings.values | newline_to_br | split: '<br />' -%}
+        {%- render 'accordion',
+          title: block.settings.title,
+          items: block_values,
+          open: item_open,
+          last: forloop.first
+        -%}
+      {%- endfor -%}
       {% for item in about_avure %}
         {%- assign item_open = false -%}
         {%- if forloop.rindex == open_position -%}
           {%- assign item_open = true -%}
         {%- endif -%}
+        {%- assign item_last = false -%}
+        {%- if forloop.first and section.blocks.size == 0 -%}{%- assign item_last = true -%}{%- endif -%}
         {%- render 'accordion',
           title: item.title.value,
           items: item.values.value,
           open: item_open,
-          last: forloop.first
+          last: item_last
         -%}
       {% endfor %}
     </div>
@@ -547,6 +568,17 @@
       "default": "justify"
     }
   ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Our promise" },
+        { "type": "textarea", "id": "values", "label": "Text", "info": "One paragraph per line." }
+      ]
+    }
+  ],
+  "max_blocks": 20,
   "presets": [
     {
       "name": "hero"

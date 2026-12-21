@@ -1,6 +1,7 @@
 {%- liquid
   assign feedbacks = shop.metaobjects.feedback.values
-  assign feedback_count = feedbacks.size
+  # Reviews = the "Feedback" entries (Content > Metaobjects), then the "Review" blocks added in the theme editor
+  assign feedback_count = feedbacks.size | plus: section.blocks.size
   assign row_count = section.settings.rows | default: 3
   if feedback_count < row_count
     assign row_count = feedback_count
@@ -42,6 +43,13 @@
               {%- if slot == row_index -%}
                 {%- assign row_size = row_size | plus: 1 -%}
                 {%- render 'feedback-card', feedback: feedback -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- for block in section.blocks -%}
+              {%- assign slot = forloop.index0 | plus: feedbacks.size | modulo: row_count -%}
+              {%- if slot == row_index -%}
+                {%- assign row_size = row_size | plus: 1 -%}
+                {%- render 'feedback-card', block: block -%}
               {%- endif -%}
             {%- endfor -%}
           {%- endcapture -%}
@@ -674,6 +682,19 @@
       "default": "left"
     }
   ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "text", "id": "full_name", "label": "Customer name", "info": "Shown masked: \"Sabrine Kerroum\" becomes \"@Sabrine K****\"", "default": "Sabrine Kerroum" },
+        { "type": "text", "id": "type", "label": "Label under the name", "default": "Cliente Fidèle" },
+        { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "feedback", "label": "Review", "default": "Excellent produit, je recommande." }
+      ]
+    }
+  ],
+  "max_blocks": 50,
   "presets": [
     {
       "name": "feedbacks"

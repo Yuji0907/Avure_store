@@ -1,13 +1,19 @@
 
 
 
-{%- assign ingredients = product.metafields.custom.ingredients.value -%}
-{%- assign ingredient_count = 0 -%}
 {%- comment -%}
-  Only real ingredient entries count (metaobjects with a name). A store whose custom.ingredients is
-  another type (rich text, plain text) renders nothing instead of empty "No image" cards.
+  Ingredient cards come from the product metafield "Ingredient cards" (custom.ingredient_cards, a list of
+  "Ingredient" entries: name, INCI name, image, benefits, description), picked per product in the admin.
+  Older stores keep them in custom.ingredients when that metafield is a list of Ingredient entries.
+  Only entries with a name count, so a rich-text custom.ingredients renders nothing.
 {%- endcomment -%}
-{%- if product.metafields.custom.ingredients.type contains 'metaobject' -%}
+{%- assign ingredients_field = product.metafields.custom.ingredient_cards -%}
+{%- unless ingredients_field.type contains 'metaobject' -%}
+  {%- assign ingredients_field = product.metafields.custom.ingredients -%}
+{%- endunless -%}
+{%- assign ingredients = ingredients_field.value -%}
+{%- assign ingredient_count = 0 -%}
+{%- if ingredients_field.type contains 'metaobject' -%}
   {%- for c in ingredients -%}{%- if c.ingredient_name != blank -%}{%- assign ingredient_count = ingredient_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
 {%- endif -%}
 

@@ -1,3 +1,15 @@
+{%- comment -%}
+  Menu shown here: the one picked in this section's "Menu" setting; else the store menu "avure-menu"
+  (the Figma menu: All Products, Routines & Duos, Pharmacist Collaboration, By Concern, Skin Diagnostic,
+  About Us); else "main-menu".
+{%- endcomment -%}
+{%- assign nav_menu = section.settings.menu -%}
+{%- if nav_menu == blank or nav_menu.links.size == 0 -%}
+  {%- assign nav_menu = linklists['avure-menu'] -%}
+{%- endif -%}
+{%- if nav_menu == blank or nav_menu.links.size == 0 -%}
+  {%- assign nav_menu = linklists['main-menu'] -%}
+{%- endif -%}
 
 
 
@@ -48,7 +60,7 @@
     {%- comment -%} Desktop navigation (hidden below 1024px; the drawer is used there) {%- endcomment -%}
     <nav class="header-nav" aria-label="Main">
       <ul class="header-nav__list">
-        {%- for link in linklists['main-menu'].links -%}
+        {%- for link in nav_menu.links -%}
           {%- capture sub_items -%}{%- render 'menu-sublinks', link: link -%}{%- endcapture -%}
           {%- assign has_dropdown = false -%}
           {%- if sub_items != blank -%}{%- assign has_dropdown = true -%}{%- endif -%}
@@ -190,6 +202,12 @@
   "tag": "section",
   "class": "section-header",
   "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "info": "Empty: the menu \"avure-menu\", else the main menu. Sub-menus are built for the items All Products, Routines & Duos and By Concern."
+    }
   ],
   "presets": [{ "name": "header" }]
 }

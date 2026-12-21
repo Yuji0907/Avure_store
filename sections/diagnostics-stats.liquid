@@ -8,6 +8,13 @@
         <p class="stat-text">{{ stat.stat_text.value }}</p>
       </div>
     {%- endfor -%}
+    {%- comment -%} then the "Stat" blocks added to this section in the theme editor {%- endcomment -%}
+    {%- for block in section.blocks -%}
+      <div class="stat-item__container" {{ block.shopify_attributes }}>
+        <h1 class="stat-number">{{ block.settings.stat_number }}</h1>
+        <p class="stat-text">{{ block.settings.stat_text }}</p>
+      </div>
+    {%- endfor -%}
   </div>
 </div>
 
@@ -162,6 +169,17 @@
       "default": "center"
     }
   ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "stat_number", "label": "Number", "default": "95%" },
+        { "type": "text", "id": "stat_text", "label": "Text", "default": "Skin feels calmer" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
   "presets": [
     {
       "name": "Diagnostic stats"

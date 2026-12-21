@@ -3,12 +3,20 @@
 <div class="diagnostics-faqs">
 
     <div class="diagnostics-faqs__accordions">
+        {%- comment -%}
+          Questions = the "Diagnostics faqs" entries (Content > Metaobjects), then the "Question" blocks
+          added to this section in the theme editor (answers: one per line).
+        {%- endcomment -%}
         {% for faq in diagnostics_faqs %}
             {% assign is_last_faq = false %}
-            {% if forloop.last %}
+            {% if forloop.last and section.blocks.size == 0 %}
                 {% assign is_last_faq = true %}
             {% endif %}
             {%- render 'accordion', title:faq.question.value, items:faq.answers.value, last:is_last_faq -%}
+        {% endfor %}
+        {% for block in section.blocks %}
+            {%- assign block_answers = block.settings.answers | newline_to_br | split: '<br />' -%}
+            {%- render 'accordion', title: block.settings.question, items: block_answers, last: forloop.last -%}
         {% endfor %}
     </div>
 </div>
@@ -32,3 +40,21 @@
         font-size: var(--text-h3);
     }
 {%- endstylesheet -%}
+{% schema %}
+{
+  "name": "Diagnostics FAQs",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How long does the diagnostic take?" },
+        { "type": "textarea", "id": "answers", "label": "Answer", "info": "One point per line.", "default": "About 2 minutes." }
+      ]
+    }
+  ],
+  "max_blocks": 30,
+  "presets": [{ "name": "Diagnostics FAQs" }]
+}
+{% endschema %}
